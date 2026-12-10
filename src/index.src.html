@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>おじワイズの野球なるほどQ&A</title>
+<meta name="claude:search" content="子ども向けの野球ルール学習クイズアプリ。初級・中級・上級の3レベル各50問から10問をランダムに出題し、3択クイズに答えるとグラウンド図のアニメと解説、公認野球規則の条文番号が表示される。キャラクター「おじワイズ」が案内する、明るいポップなデザイン。ルールずかん付き。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#1b2a4a;--yel:#ffdd33;--bg:#40bef5;--lv:#34c759;--ok:#34c759;--ng:#ff4d6d}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Yu Gothic",sans-serif;font-weight:800;color:var(--navy);background:var(--bg);transition:background .4s;overflow-x:hidden}
+body.lv0{--bg:#40bef5;--lv:#34c759} body.lv1{--bg:#ffb03b;--lv:#ff9500} body.lv2{--bg:#8c6ef0;--lv:#ff456e}
+body::before{content:"";position:fixed;left:50%;top:50%;width:300vmax;height:300vmax;margin:-150vmax;background:repeating-conic-gradient(rgba(255,255,255,.16) 0 13deg,transparent 13deg 26deg);animation:spin 90s linear infinite;pointer-events:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#app{position:relative;max-width:480px;margin:0 auto;min-height:100dvh;padding:16px 16px 28px}
+.screen{display:none}.screen.on{display:block;animation:in .35s cubic-bezier(.2,1.4,.4,1)}
+@keyframes in{from{opacity:0;transform:scale(.94)}}
+.card{background:#fff;border:4px solid var(--navy);border-radius:24px;box-shadow:6px 6px 0 var(--navy)}
+button{font:inherit;color:inherit;cursor:pointer}
+.btn{display:block;width:100%;padding:14px 16px;background:var(--yel);border:4px solid var(--navy);border-radius:20px;box-shadow:5px 5px 0 var(--navy);font-size:20px;font-weight:900;transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translate(4px,4px);box-shadow:1px 1px 0 var(--navy)}
+.btn.white{background:#fff}
+.out{color:#fff;-webkit-text-stroke:8px var(--navy);paint-order:stroke fill;text-shadow:4px 4px 0 var(--navy)}
+rt{font-size:.5em;font-weight:800}
+.char{display:block;filter:drop-shadow(3px 4px 0 rgba(27,42,74,.25));animation:bob 1.8s ease-in-out infinite;transform-origin:50% 100%}
+@keyframes bob{50%{transform:translateY(-6px) rotate(3deg)}}
+.char.jump{animation:jump .7s ease-out}
+@keyframes jump{30%{transform:translateY(-46px) rotate(-10deg) scale(1.08)}60%{transform:translateY(0) scaleY(.92)}}
+.char.wob{animation:wob .6s}
+@keyframes wob{25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}
+</style>
+</head>
+<body class="lv0">
+<div id="app">
+
+<!-- ===== ホーム ===== -->
+<style>
+.hd{text-align:center;padding-top:6px;line-height:1.05}
+.hd .s{font-size:30px;font-weight:900;display:inline-block;transform:rotate(-3deg)}
+.hd .b{display:block;font-size:64px;font-weight:900;color:var(--yel)}
+.hd .b small{font-size:36px;color:#fff}
+.hero{display:flex;align-items:flex-end;gap:6px;margin:10px 0 16px}
+.hero .char{width:128px;flex:none}
+.bub{position:relative;flex:1;padding:14px 16px;font-size:18px;line-height:1.5}
+.bub::before{content:"";position:absolute;left:-17px;bottom:26px;width:24px;height:24px;background:#fff;border-left:4px solid var(--navy);border-bottom:4px solid var(--navy);transform:rotate(45deg)}
+.lv{display:flex;align-items:center;gap:12px;width:100%;margin-bottom:14px;padding:12px 14px;text-align:left}
+.lv:active{transform:translate(4px,4px);box-shadow:2px 2px 0 var(--navy)}
+.lv .pill{flex:none;width:84px;padding:10px 0;border-radius:18px;border:4px solid var(--navy);color:#fff;font-size:26px;font-weight:900;text-align:center;-webkit-text-stroke:5px var(--navy);paint-order:stroke fill}
+.lv .t{flex:1;min-width:0;white-space:nowrap;font-size:17px;font-weight:900;line-height:1.3}.lv .t small{display:block;font-size:13px;font-weight:800;opacity:.7}
+.lv .st{font-size:26px;font-weight:900;white-space:nowrap}.lv .st small{font-size:13px}.lv .bar{display:block;height:10px;margin-top:6px;border-radius:99px;background:#e6eaf3;border:2px solid var(--navy);overflow:hidden}.lv .bar i{display:block;height:100%}
+.note{margin-top:18px;padding:10px 12px;border-radius:14px;background:rgba(27,42,74,.82);color:#fff;font-size:12px;font-weight:700;line-height:1.6}
+.proto{display:inline-block;margin-bottom:4px;padding:2px 10px;border-radius:99px;background:var(--navy);color:#fff;font-size:12px}
+</style>
+<section id="home" class="screen on">
+  <div class="hd">
+    <span class="s out">おじワイズの</span>
+    <span class="b out">野球<small>なるほど</small>Q&amp;A</span></div>
+  <div class="hero"><img class="char" alt="おじワイズ" src="__CHAR__">
+    <div class="card bub">きょうは どのレベルに<br>ちょうせんする？</div></div>
+  <div id="levels"></div>
+  <button class="btn white" id="toZukan">📖 ルールずかん <span id="zcount"></span></button>
+  <div class="note">こたえは「公認野球規則 2026」（日本野球規則委員会）をもとにしています。少年野球の大会では、とくべつなルールがあることも。まよったら コーチにきいてみよう！</div>
+</section>
+
+<!-- ===== クイズ ===== -->
+<style>
+.top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.ic{flex:none;width:46px;height:46px;border-radius:50%;background:#fff;border:4px solid var(--navy);box-shadow:3px 3px 0 var(--navy);font-size:20px;font-weight:900;padding:0}
+.lvp{padding:4px 16px;border-radius:99px;border:4px solid var(--navy);background:var(--lv);color:#fff;font-size:20px;font-weight:900}
+.dots{flex:1;display:flex;justify-content:flex-end;gap:4px}
+.dots i{width:14px;height:14px;border-radius:50%;border:3px solid var(--navy);background:#fff}
+.dots i.ok{background:var(--ok)}.dots i.ng{background:var(--ng)}.dots i.now{background:var(--yel);transform:scale(1.2)}
+.qrow{display:flex;align-items:flex-end;gap:6px;margin-bottom:12px}
+.qrow .char{width:84px;flex:none}
+.q{font-size:20px;line-height:1.55;font-weight:900}
+.q b{display:inline-block;margin-right:6px;padding:0 10px;border-radius:99px;background:var(--lv);color:#fff}
+.field{overflow:hidden;margin-bottom:12px;background:#62c96e}
+.field svg{display:block;width:100%;height:auto}
+.ch{margin-bottom:10px;text-align:left;font-size:18px;line-height:1.45;background:#fff;display:flex;gap:10px;align-items:center}
+.ch em{flex:none;width:34px;height:34px;border-radius:50%;background:var(--navy);color:#fff;font-style:normal;text-align:center;line-height:34px}
+.ch.ok{background:#c9f5d3}.ch.ng{background:#ffd3dc}.ch:disabled{cursor:default}.ch.dim{opacity:.55}
+.fb{margin-top:14px;padding:16px;display:none}.fb.on{display:block;animation:in .35s cubic-bezier(.2,1.4,.4,1)}
+.fb h3{margin:0 0 6px;font-size:28px;font-weight:900}.fb h3.ok{color:#1ea446}.fb h3.ng{color:var(--ng)}
+.fb p{margin:0 0 10px;font-size:16px;font-weight:700;line-height:1.75}
+.rule{display:inline-block;margin-bottom:12px;padding:4px 12px;border-radius:10px;background:#eef2fb;font-size:13px}
+.row{display:flex;gap:10px}.row .btn{font-size:18px}
+</style>
+<section id="quiz" class="screen">
+  <div class="top"><button class="ic" id="back" aria-label="ホームへ">←</button><span class="lvp" id="lvp"></span><div class="dots" id="dots"></div></div>
+  <div class="qrow"><img class="char" id="qchar" alt="" src="__CHAR__"><div class="card bub q" id="q"></div></div>
+  <div class="card field" id="fieldCard"><svg id="fld" viewBox="0 0 400 300" role="img" aria-label="グラウンドの図"></svg></div>
+  <div id="choices"></div>
+  <div class="card fb" id="fb"><h3 id="fbh"></h3><p id="fbp"></p><span class="rule" id="fbr"></span>
+    <div class="row"><button class="btn white" id="replay">▶ もういちど</button><button class="btn" id="next">つぎへ →</button></div></div>
+</section>
+
+<!-- ===== けっか ===== -->
+<style>
+.res{text-align:center;padding:22px 16px;margin-top:20px}
+.res .char{width:170px;margin:0 auto}
+.res .sc{font-size:64px;font-weight:900;line-height:1}.res .sc small{font-size:24px}
+.res .stars{font-size:38px;color:#f5b800;letter-spacing:4px}
+.res p{font-size:20px;margin:8px 0 18px}.res p small{font-size:14px;opacity:.7}
+.res .btn{margin-top:12px}
+</style>
+<section id="result" class="screen">
+  <div class="card res"><img class="char" id="rchar" alt="" src="__CHAR__">
+    <div class="stars" id="rstars"></div><div class="sc"><span id="rsc"></span><small> / 10もん</small></div><p id="rmsg"></p>
+    <button class="btn" id="again">もういちど ちょうせん</button><button class="btn white" id="rhome">ホームへ</button></div>
+</section>
+
+<!-- ===== ずかん ===== -->
+<style>
+.zh{flex:1;font-size:26px;font-weight:900}.zl{margin:18px 0 10px;font-size:24px;font-weight:900}
+.z{margin-bottom:12px;padding:12px 14px}
+.z h4{margin:0 0 4px;font-size:19px;font-weight:900}.z h4 span{font-size:12px;padding:2px 8px;border-radius:99px;color:#fff;margin-right:6px;vertical-align:middle}
+.z p{margin:0;font-size:14px;font-weight:700;line-height:1.65}.z small{display:block;margin-top:4px;font-size:12px;opacity:.65}
+.z.lock{background:#e6eaf3;color:#8b95ab}
+</style>
+<section id="zukan" class="screen">
+  <div class="top"><button class="ic" id="zback" aria-label="ホームへ">←</button><span class="zh out">ルールずかん</span></div>
+  <div id="zlist"></div>
+</section>
+</div>
+
+<script src="questions.js"></script>
+<script>
+const BOOK='公認野球規則2026 ';
+/* ---------- データの準備 ---------- */
+const ROUND=10;
+const RK=Object.keys(RUBY).sort((a,b)=>b.length-a.length);
+const RRE=new RegExp(RK.map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|'),'g');
+const rb=s=>s.replace(RRE,m=>`<ruby>${m}<rt>${RUBY[m]}</rt></ruby>`);
+LEVELS.forEach(L=>{L.qs=L.raw.map((r,i)=>({id:L.pre+(i+1),term:r[0],q:r[1],c:[r[2],r[3],r[4]],ex:r[5],rule:r[6],sc:r[7]}))});
+const TOTAL=LEVELS.reduce((n,L)=>n+L.qs.length,0);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ---------- 図のパターン ---------- */
+const P={H:[200,262],B1:[300,170],B2:[200,78],B3:[100,170]};
+const lampSteps=(g,n,t0,gap)=>Array.from({length:n},(_,i)=>({t:t0+i*gap,k:'lamp',g,n:i+1}));
+const SC={
+ p9:{hide:[0,1,2,3,4,5,6,7,8].map(i=>'f'+i),fielders:[[200,172],[200,288],[292,150],[250,108],[150,108],[108,150],[70,62],[200,30],[330,62]],steps:[0,1,2,3,4,5,6,7,8].map(i=>({t:.2+i*.18,k:'show',id:'f'+i})).concat([{t:2,k:'say',text:'9人！',y:230}])},
+ lampO:{lamps:{O:0},steps:lampSteps('O',3,.3,.6).concat([{t:1.9,k:'say',text:'チェンジ！',y:150}])},
+ lampS:{runners:{bat:'H'},lamps:{S:0},steps:lampSteps('S',3,.3,.6).concat([{t:1.9,k:'say',text:'三振！アウト',y:150}])},
+ walk:{runners:{bat:'H'},lamps:{B:0},steps:lampSteps('B',4,.3,.5).concat([{t:2.1,k:'say',text:'フォアボール！',y:120},{t:2.4,k:'run',id:'bat',path:['H','B1'],d:1.2}])},
+ circuit:{runners:{bat:'H'},steps:[{t:.3,k:'run',id:'bat',path:['H','B1','B2','B3','H'],d:3},{t:3.4,k:'say',text:'1点！',y:150}]},
+ run1:{runners:{bat:'H'},steps:[{t:.3,k:'run',id:'bat',path:['H','B1'],d:1.3}]},
+ fly:{runners:{bat:'H'},fielders:[[105,52]],steps:[{t:.2,k:'ball',from:'H',to:[105,52],d:1.4,arc:60},{t:1.6,k:'say',text:'キャッチ！アウト',x:230,y:50}]},
+ fair:{runners:{bat:'H'},steps:[{t:.2,k:'ball',from:'H',to:[105,100],d:1.2,arc:40},{t:1.4,k:'say',text:'フェア！',y:150}]},
+ foul:{runners:{bat:'H'},steps:[{t:.3,k:'ball',from:'H',to:[48,225],d:.9,arc:40},{t:1.2,k:'say',text:'ファウル！',x:125,y:215}]},
+ hr:{runners:{bat:'H'},steps:[{t:.2,k:'ball',from:'H',to:[200,-30],d:1.5,arc:30},{t:1.5,k:'say',text:'ホームラン！',y:40},{t:1.8,k:'run',id:'bat',path:['H','B1','B2','B3','H'],d:3}]},
+ overrun:{runners:{bat:'H'},steps:[{t:.3,k:'run',id:'bat',path:['H','B1',[338,135]],d:1.5},{t:2,k:'run',id:'bat',path:[[338,135],'B1'],d:.7},{t:2.8,k:'say',text:'すぐもどればセーフ',y:230}]},
+ gro1:{runners:{bat:'H'},fielders:[[150,120],[300,150]],steps:[{t:.2,k:'ball',from:'H',to:[150,120],d:.8,arc:0},{t:.3,k:'run',id:'bat',path:['H',[272,196]],d:1.3},{t:1.1,k:'ball',from:[150,120],to:[298,160],d:.4,arc:0},{t:1.6,k:'say',text:'アウト！',y:230}]},
+ steal:{runners:{r1:'B1',bat:'H'},steps:[{t:.4,k:'run',id:'r1',path:['B1','B2'],d:1.2},{t:1.7,k:'say',text:'2塁へ！',y:40}]},
+ dbl:{runners:{bat:'H'},steps:[{t:.2,k:'ball',from:'H',to:[330,55],d:1.3,arc:50},{t:.4,k:'run',id:'bat',path:['H','B1','B2'],d:2.2},{t:2.7,k:'say',text:'2塁へ！',y:40}]},
+ oshi:{runners:{r3:'B3',r2:'B2',r1:'B1',bat:'H'},lamps:{B:3},steps:[{t:.4,k:'lamp',g:'B',n:4},{t:.9,k:'run',id:'r3',path:['B3','H'],d:1.2},{t:.9,k:'run',id:'r2',path:['B2','B3'],d:1.2},{t:.9,k:'run',id:'r1',path:['B1','B2'],d:1.2},{t:1.3,k:'run',id:'bat',path:[[232,262],'B1'],d:1.1},{t:2.4,k:'say',text:'おしだしで1点！',y:150}]},
+ tagup:{runners:{r3:'B3'},fielders:[[105,52]],steps:[{t:.2,k:'ball',from:'H',to:[105,52],d:1.4,arc:60},{t:1.6,k:'say',text:'キャッチ！',x:215,y:50},{t:1.9,k:'run',id:'r3',path:['B3','H'],d:1.3},{t:3.3,k:'say',text:'タッチアップ せいこう！',y:150}]},
+ force2:{runners:{r1:'B1',bat:'H'},fielders:[[150,120],[208,92]],steps:[{t:.2,k:'ball',from:'H',to:[150,120],d:.8,arc:0},{t:.3,k:'run',id:'r1',path:['B1',[240,115]],d:1.3},{t:.3,k:'run',id:'bat',path:['H',[265,202]],d:1.3},{t:1.1,k:'ball',from:[150,120],to:[203,84],d:.4,arc:0},{t:1.6,k:'say',text:'ベースをふんで アウト！',y:230}]},
+ k3:{runners:{bat:'H'},fielders:[[200,290]],lamps:{S:2},steps:[{t:.3,k:'lamp',g:'S',n:3},{t:.4,k:'ball',from:[200,250],to:[160,288],d:.5,arc:14},{t:.9,k:'say',text:'キャッチャーが おとした！',y:120},{t:1.3,k:'run',id:'bat',path:['H','B1'],d:1.3},{t:2.7,k:'say',text:'ふりにげ！',y:160}]},
+ hbp:{runners:{bat:'H'},fielders:[[200,172]],steps:[{t:.3,k:'ball',from:[200,172],to:[192,255],d:.5,arc:0},{t:.9,k:'say',text:'デッドボール！',y:120},{t:1.3,k:'run',id:'bat',path:['H','B1'],d:1.2}]},
+ balk:{runners:{r1:'B1',bat:'H'},fielders:[[200,172]],steps:[{t:.4,k:'say',text:'ボーク！',y:130},{t:1,k:'run',id:'r1',path:['B1','B2'],d:1.2},{t:2.3,k:'say',text:'ランナーは 1つ進む',y:230}]},
+ ci:{runners:{bat:'H'},fielders:[[200,290]],steps:[{t:.4,k:'say',text:'ミットが バットに！',y:110},{t:1.2,k:'say',text:'打撃妨害',y:150},{t:1.6,k:'run',id:'bat',path:['H','B1'],d:1.2}]},
+ iff:{runners:{r1:'B1',r2:'B2',bat:'H'},fielders:[[232,128]],lamps:{O:1},steps:[{t:.2,k:'ball',from:'H',to:[228,134],d:1.9,arc:150},{t:.9,k:'say',text:'インフィールドフライ！',x:255,y:36},{t:2.2,k:'lamp',g:'O',n:2},{t:2.2,k:'say',text:'バッターアウト',y:230}]},
+ iffhit:{runners:{r1:[276,148],r2:'B2',bat:'H'},lamps:{O:1},steps:[{t:.2,k:'ball',from:'H',to:[276,148],d:1.7,arc:140},{t:.8,k:'say',text:'インフィールドフライ！',x:255,y:36},{t:2,k:'say',text:'ランナーに 当たった！',x:128,y:215},{t:2.7,k:'lamp',g:'O',n:3},{t:2.7,k:'say',text:'2人ともアウト',x:100,y:246}]},
+ score3:{runners:{r3:'B3',r1:'B1',bat:'H'},fielders:[[150,120],[208,92]],lamps:{O:2},steps:[{t:.2,k:'ball',from:'H',to:[150,120],d:.8,arc:0},{t:.2,k:'run',id:'r3',path:['B3','H'],d:1},{t:.3,k:'run',id:'r1',path:['B1',[240,115]],d:1.3},{t:.3,k:'run',id:'bat',path:[[232,262],[265,202]],d:1.3},{t:1.1,k:'ball',from:[150,120],to:[203,84],d:.45,arc:0},{t:1.6,k:'lamp',g:'O',n:3},{t:1.8,k:'say',text:'3アウト！得点なし',y:150}]},
+ hitrun:{runners:{r1:[262,135],bat:'H'},steps:[{t:.2,k:'ball',from:'H',to:[262,135],d:.9,arc:0},{t:1.2,k:'say',text:'ランナーアウト',x:250,y:100},{t:1.5,k:'run',id:'bat',path:['H','B1'],d:1.2}]},
+ wild2:{runners:{r1:'B1',bat:'H'},fielders:[[150,120]],steps:[{t:.2,k:'ball',from:'H',to:[150,120],d:.7,arc:0},{t:.3,k:'run',id:'r1',path:['B1','B2'],d:1.6},{t:.3,k:'run',id:'bat',path:['H','B1'],d:1.6},{t:1,k:'ball',from:[150,120],to:[410,185],d:.7,arc:10},{t:1.8,k:'say',text:'ボールが スタンドへ',y:230},{t:2.3,k:'run',id:'r1',path:['B2','B3'],d:1.1},{t:2.3,k:'run',id:'bat',path:['B1','B2'],d:1.1}]}
+};
+function scene(k){if(!k)return null;if(k.startsWith('r:')){const r={bat:'H'};k.slice(2).split('').forEach(b=>r['r'+b]='B'+b);return{runners:r}}return SC[k]||null}
+
+/* ---------- 保存（このブラウザだけ） ---------- */
+const KEY='ojiwise-qa-v1';let save={terms:{},best10:{}};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.terms){save.terms=s.terms;save.best10=s.best10||{}}}catch(e){}
+const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}};
+const done=L=>L.qs.filter(Q=>save.terms[Q.id]).length;
+
+/* ---------- 音 ---------- */
+let ac;function beep(fs){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();fs.forEach(([f,t,d])=>{const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f;o.connect(g);g.connect(ac.destination);const s=ac.currentTime+t;g.gain.setValueAtTime(.18,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.start(s);o.stop(s+d)})}catch(e){}}
+
+/* ---------- 画面 ---------- */
+const $=id=>document.getElementById(id);
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));window.scrollTo(0,0)}
+function react(el,cls){el.classList.remove('jump','wob');void el.offsetWidth;el.classList.add(cls)}
+
+function home(){document.body.className='lv0';cancel();let all=0;
+  $('levels').innerHTML=LEVELS.map((L,i)=>{const m=done(L),b=save.best10[i];all+=m;
+    return `<button class="card lv" data-i="${i}"><span class="pill" style="background:${L.col}"><ruby>${L.name}<rt style="-webkit-text-stroke:0;color:#fff">${L.kana}</rt></ruby></span><span class="t">${L.sub}<small>${ROUND}もんずつ${b!=null?'・ベスト'+b:''}</small><span class="bar"><i style="width:${m/L.qs.length*100}%;background:${L.col}"></i></span></span><span class="st">${m}<small>/${L.qs.length}</small></span></button>`}).join('');
+  $('zcount').textContent=`（${all}/${TOTAL}）`;show('home')}
+$('levels').addEventListener('click',e=>{const b=e.target.closest('.lv');if(b)start(+b.dataset.i)});
+
+let st={};
+function start(i){const L=LEVELS[i],un=shuffle(L.qs.filter(Q=>!save.terms[Q.id])),ma=shuffle(L.qs.filter(Q=>save.terms[Q.id]));
+  st={lv:i,idx:0,res:[],qs:shuffle(un.concat(ma).slice(0,ROUND))};document.body.className='lv'+i;$('lvp').textContent=L.name;show('quiz');ask()}
+function ask(){const Q=st.qs[st.idx];st.done=false;st.sc=scene(Q.sc);
+  $('dots').innerHTML=st.qs.map((_,k)=>`<i class="${k<st.idx?(st.res[k]?'ok':'ng'):k===st.idx?'now':''}"></i>`).join('');
+  $('q').innerHTML=`<b>Q${st.idx+1}</b>`+rb(Q.q);
+  $('choices').innerHTML=shuffle([0,1,2]).map((k,j)=>`<button class="btn ch" data-k="${k}"><em>${'ABC'[j]}</em><span>${rb(Q.c[k])}</span></button>`).join('');
+  $('fb').classList.remove('on');$('fieldCard').style.display=st.sc?'':'none';if(st.sc)draw(st.sc);window.scrollTo(0,0)}
+$('choices').addEventListener('click',e=>{const b=e.target.closest('.ch');if(!b||st.done)return;st.done=true;
+  const Q=st.qs[st.idx],k=+b.dataset.k,ok=k===0;st.res[st.idx]=ok;
+  document.querySelectorAll('.ch').forEach(c=>{const j=+c.dataset.k;c.disabled=true;c.classList.add(j===0?'ok':j===k?'ng':'dim')});
+  if(ok){save.terms[Q.id]=1;persist();beep([[660,0,.12],[990,.12,.25]]);react($('qchar'),'jump')}else{beep([[220,0,.3]]);react($('qchar'),'wob')}
+  const good=['ナイス！せいかい！','そのとおり！','やるね〜！せいかい！'],bad=['おしい！','ドンマイ！'];
+  $('fbh').className=ok?'ok':'ng';$('fbh').textContent=(ok?'◯ '+good[st.idx%3]:'✕ '+bad[st.idx%2]);
+  $('fbp').innerHTML=(ok?'':'こたえは「'+rb(Q.c[0])+'」。<br>')+rb(Q.ex);
+  $('fbr').textContent='📘 '+BOOK+Q.rule;$('next').textContent=st.idx===ROUND-1?'けっかへ →':'つぎへ →';
+  const anim=st.sc&&st.sc.steps;$('replay').style.display=anim?'':'none';
+  $('fb').classList.add('on');if(anim)play(st.sc);
+  setTimeout(()=>$('fb').scrollIntoView({behavior:'smooth',block:'nearest'}),350)});
+$('replay').onclick=()=>{play(st.sc);$('fld').scrollIntoView({behavior:'smooth',block:'center'})};
+$('next').onclick=()=>{if(st.idx<ROUND-1){st.idx++;ask()}else result()};
+function result(){cancel();const n=st.res.filter(Boolean).length,s=Math.round(n/2);if(n>(save.best10[st.lv]||0)){save.best10[st.lv]=n;persist()}
+  $('rstars').textContent='★'.repeat(s)+'☆'.repeat(5-s);$('rsc').textContent=n;
+  const L=LEVELS[st.lv];$('rmsg').innerHTML=(n===ROUND?'パーフェクト！ルールはかせだ！':n>=6?'いいかんじ！あと すこし！':'だいじょうぶ！もう1かい やってみよう')+`<br><small>${L.name}マスター ${done(L)}/${L.qs.length}</small>`;
+  show('result');react($('rchar'),n>=6?'jump':'wob');if(n===ROUND)beep([[523,0,.15],[659,.15,.15],[784,.3,.15],[1047,.45,.4]])}
+$('again').onclick=()=>start(st.lv);$('rhome').onclick=home;$('back').onclick=home;$('zback').onclick=home;
+$('toZukan').onclick=()=>{$('zlist').innerHTML=LEVELS.map(L=>{const m=L.qs.filter(Q=>save.terms[Q.id]);
+  return `<h3 class="zl out">${L.name} ${m.length}/${L.qs.length}</h3>`+m.map(Q=>`<div class="card z"><h4><span style="background:${L.col}">${L.name}</span>${rb(Q.term)}</h4><p>${rb(Q.ex)}</p><small>📘 ${BOOK}${Q.rule}</small></div>`).join('')
+  +(m.length<L.qs.length?`<div class="card z lock"><h4>？？？ × ${L.qs.length-m.length}</h4><p>クイズに せいかいすると ひらくよ</p></div>`:'')}).join('');show('zukan')};
+
+/* ---------- グラウンド図 ---------- */
+const NS='http://www.w3.org/2000/svg',fld=$('fld');
+const pt=p=>typeof p==='string'?P[p]:p;
+const face='<circle cx="-4" cy="-2" r="1.8" fill="#1b2a4a"/><circle cx="4" cy="-2" r="1.8" fill="#1b2a4a"/><path d="M-4 4q4 4 8 0" fill="none" stroke="#1b2a4a" stroke-width="1.6" stroke-linecap="round"/>';
+let cur=null,raf=0;
+function cancel(){cancelAnimationFrame(raf);raf=0}
+function draw(sc){cancel();cur=sc;const L=sc.lamps||{},hide=sc.hide||[];
+  let h=`<rect width="400" height="300" fill="#62c96e"/><path d="M200 262L-40 40A330 330 0 0 1 440 40Z" fill="#7bd980"/>
+  <polygon points="200,262 300,170 200,78 100,170" fill="#e8ad68" stroke="#fff" stroke-width="4"/><ellipse cx="200" cy="172" rx="16" ry="11" fill="#cd9150"/>`;
+  [['B1'],['B2'],['B3']].forEach(([b])=>{const[x,y]=P[b];h+=`<rect x="${x-9}" y="${y-9}" width="18" height="18" transform="rotate(45 ${x} ${y})" fill="#fff" stroke="#1b2a4a" stroke-width="2.5"/>`});
+  h+=`<polygon points="190,255 210,255 210,264 200,273 190,264" fill="#fff" stroke="#1b2a4a" stroke-width="2.5"/>`;
+  const names={B:['B',4,'#5ae66e'],S:['S',3,'#ffdd33'],O:['O',3,'#ff5a5a']};let ly=12;
+  Object.keys(names).forEach(g=>{if(!(g in L))return;const[n,c]=names[g];h+=`<g id="lamp${g}"><rect x="10" y="${ly}" width="${34+c*22}" height="28" rx="12" fill="#1b2a4a"/><text x="20" y="${ly+21}" font-size="19" font-weight="900" fill="#fff">${n}</text>`;
+    for(let i=0;i<c;i++)h+=`<circle cx="${50+i*22}" cy="${ly+14}" r="8" fill="#46557a"/>`;h+='</g>';ly+=33});
+  (sc.fielders||[]).forEach((p,i)=>{h+=`<g id="f${i}" transform="translate(${p[0]},${p[1]})" ${hide.includes('f'+i)?'opacity="0"':''}><circle r="12" fill="#5096ff" stroke="#1b2a4a" stroke-width="3"/>${face}</g>`});
+  Object.entries(sc.runners||{}).forEach(([id,p])=>{const[x,y]=pt(p);h+=`<g id="${id}" transform="translate(${x},${y})"><circle r="13" fill="#ff6363" stroke="#1b2a4a" stroke-width="3"/>${face}</g>`});
+  h+=`<g id="ball" opacity="0"><circle r="7" fill="#fff" stroke="#1b2a4a" stroke-width="2.5"/><path d="M-3-5q3 5 0 10" fill="none" stroke="#e6323c" stroke-width="1.3"/></g><g id="says"></g>`;
+  fld.innerHTML=h;Object.entries(L).forEach(([g,n])=>lamp(g,n))}
+function lamp(g,n){const el=fld.querySelector('#lamp'+g);if(!el)return;const col={B:'#5ae66e',S:'#ffdd33',O:'#ff5a5a'}[g];el.querySelectorAll('circle').forEach((c,i)=>c.setAttribute('fill',i<n?col:'#46557a'))}
+const ease=x=>x*x*(3-2*x);
+function along(path,p){const ps=path.map(pt);let tot=0,seg=[];for(let i=1;i<ps.length;i++){const d=Math.hypot(ps[i][0]-ps[i-1][0],ps[i][1]-ps[i-1][1]);seg.push(d);tot+=d}
+  let r=p*tot;for(let i=0;i<seg.length;i++){if(r<=seg[i]||i===seg.length-1){const q=seg[i]?Math.min(1,r/seg[i]):1;return[ps[i][0]+(ps[i+1][0]-ps[i][0])*q,ps[i][1]+(ps[i+1][1]-ps[i][1])*q]}r-=seg[i]}return ps[0]}
+function play(sc){draw(sc);const steps=sc.steps||[],end=Math.max(...steps.map(s=>s.t+(s.d||0)))+.3;
+  const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches,t0=performance.now(),said=new Set(),says=fld.querySelector('#says'),ball=fld.querySelector('#ball');
+  function frame(now){const T=reduce?end:(now-t0)/1000;
+    steps.forEach((s,i)=>{if(T<s.t)return;const p=s.d?Math.min(1,(T-s.t)/s.d):1;
+      if(s.k==='run'){const[x,y]=along(s.path,ease(p));fld.querySelector('#'+s.id).setAttribute('transform',`translate(${x},${y})`)}
+      else if(s.k==='ball'){const a=pt(s.from),b=pt(s.to),h=Math.sin(p*Math.PI);ball.setAttribute('opacity',1);ball.setAttribute('transform',`translate(${a[0]+(b[0]-a[0])*p},${a[1]+(b[1]-a[1])*p-(s.arc||0)*h}) scale(${1+h*(s.arc||0)/70})`)}
+      else if(s.k==='lamp')lamp(s.g,s.n);
+      else if(s.k==='show')fld.querySelector('#'+s.id).setAttribute('opacity',1);
+      else if(s.k==='say'&&!said.has(i)){said.add(i);const t=document.createElementNS(NS,'text');t.setAttribute('x',s.x||200);t.setAttribute('y',s.y||150);t.setAttribute('text-anchor','middle');t.setAttribute('font-size',23);t.setAttribute('font-weight',900);t.setAttribute('fill','#ffdd33');t.setAttribute('stroke','#1b2a4a');t.setAttribute('stroke-width',6);t.setAttribute('paint-order','stroke');t.setAttribute('stroke-linejoin','round');t.textContent=s.text;says.appendChild(t);
+        if(!reduce)t.animate([{opacity:0,transform:'scale(.5)'},{opacity:1,transform:'scale(1.15)'},{transform:'scale(1)'}],{duration:320});t.style.transformOrigin=`${s.x||200}px ${s.y||150}px`}});
+    if(T<end)raf=requestAnimationFrame(frame)}
+  raf=requestAnimationFrame(frame)}
+home();
+</script>
+</body>
+</html>
