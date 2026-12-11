@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>おじワイズの野球なるほどQ&A</title>
-<meta name="claude:search" content="子ども向けの野球ルール学習クイズアプリ。初級・中級・上級の3レベル各50問から10問をランダムに出題し、3択クイズに答えるとグラウンド図のアニメと解説、公認野球規則の条文番号が表示される。キャラクター「おじワイズ」が案内する、明るいポップなデザイン。ルールずかん付き。">
+<meta name="claude:search" content="子ども向けの野球ルール学習クイズアプリ。初級・中級・上級のレベルと、バッター・ピッチャー・ランナー・守備など7つの分野をえらんで3択クイズに答える。正解で経験値がたまり階級が上がり、連続正解ボーナスやバッジ、ルールずかん、にがて復習がある。キャラクター「おじワイズ」が案内する明るいポップなデザイン。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@700;800;900&display=swap" rel="stylesheet">
 <style>
@@ -12,7 +12,7 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0}
 body{font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Yu Gothic",sans-serif;font-weight:800;color:var(--navy);background:var(--bg);transition:background .4s;overflow-x:hidden}
-body.lv0{--bg:#40bef5;--lv:#34c759} body.lv1{--bg:#ffb03b;--lv:#ff9500} body.lv2{--bg:#8c6ef0;--lv:#ff456e}
+body.lv0{--bg:#40bef5;--lv:#34c759} body.lv1{--bg:#ffb03b;--lv:#ff9500} body.lv2{--bg:#8c6ef0;--lv:#ff456e} body.lvall{--bg:#40bef5;--lv:#1b2a4a}
 body::before{content:"";position:fixed;left:50%;top:50%;width:300vmax;height:300vmax;margin:-150vmax;background:repeating-conic-gradient(rgba(255,255,255,.16) 0 13deg,transparent 13deg 26deg);animation:spin 90s linear infinite;pointer-events:none}
 @keyframes spin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -20,7 +20,7 @@ body::before{content:"";position:fixed;left:50%;top:50%;width:300vmax;height:300
 .screen{display:none}.screen.on{display:block;animation:in .35s cubic-bezier(.2,1.4,.4,1)}
 @keyframes in{from{opacity:0;transform:scale(.94)}}
 .card{background:#fff;border:4px solid var(--navy);border-radius:24px;box-shadow:6px 6px 0 var(--navy)}
-button{font:inherit;color:inherit;cursor:pointer}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
 .btn{display:block;width:100%;padding:14px 16px;background:var(--yel);border:4px solid var(--navy);border-radius:20px;box-shadow:5px 5px 0 var(--navy);font-size:20px;font-weight:900;transition:transform .08s,box-shadow .08s}
 .btn:active{transform:translate(4px,4px);box-shadow:1px 1px 0 var(--navy)}
 .btn.white{background:#fff}
@@ -32,50 +32,63 @@ rt{font-size:.5em;font-weight:800}
 @keyframes jump{30%{transform:translateY(-46px) rotate(-10deg) scale(1.08)}60%{transform:translateY(0) scaleY(.92)}}
 .char.wob{animation:wob .6s}
 @keyframes wob{25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.ic{flex:none;width:46px;height:46px;border-radius:50%;background:#fff;border:4px solid var(--navy);box-shadow:3px 3px 0 var(--navy);font-size:20px;font-weight:900;padding:0}
+.zh{flex:1;font-size:26px;font-weight:900}
 </style>
 </head>
-<body class="lv0">
+<body class="lvall">
 <div id="app">
 
 <!-- ===== ホーム ===== -->
 <style>
-.hd{text-align:center;padding-top:6px;line-height:1.05}
-.hd .s{font-size:30px;font-weight:900;display:inline-block;transform:rotate(-3deg)}
-.hd .b{display:block;font-size:64px;font-weight:900;color:var(--yel)}
-.hd .b small{font-size:36px;color:#fff}
-.hero{display:flex;align-items:flex-end;gap:6px;margin:10px 0 16px}
-.hero .char{width:128px;flex:none}
-.bub{position:relative;flex:1;padding:14px 16px;font-size:18px;line-height:1.5}
-.bub::before{content:"";position:absolute;left:-17px;bottom:26px;width:24px;height:24px;background:#fff;border-left:4px solid var(--navy);border-bottom:4px solid var(--navy);transform:rotate(45deg)}
-.lv{display:flex;align-items:center;gap:12px;width:100%;margin-bottom:14px;padding:12px 14px;text-align:left}
-.lv:active{transform:translate(4px,4px);box-shadow:2px 2px 0 var(--navy)}
-.lv .pill{flex:none;width:84px;padding:10px 0;border-radius:18px;border:4px solid var(--navy);color:#fff;font-size:26px;font-weight:900;text-align:center;-webkit-text-stroke:5px var(--navy);paint-order:stroke fill}
-.lv .t{flex:1;min-width:0;white-space:nowrap;font-size:17px;font-weight:900;line-height:1.3}.lv .t small{display:block;font-size:13px;font-weight:800;opacity:.7}
-.lv .st{font-size:26px;font-weight:900;white-space:nowrap}.lv .st small{font-size:13px}.lv .bar{display:block;height:10px;margin-top:6px;border-radius:99px;background:#e6eaf3;border:2px solid var(--navy);overflow:hidden}.lv .bar i{display:block;height:100%}
+.hd{text-align:center;line-height:1.05}
+.hd .s{font-size:22px;font-weight:900;display:inline-block;transform:rotate(-3deg)}
+.hd .b{display:block;font-size:44px;font-weight:900;color:var(--yel)}
+.hd .b small{font-size:26px;color:#fff}
+.me{display:flex;align-items:center;gap:10px;margin:12px 0;padding:10px 12px}
+.me .char{width:74px;flex:none}
+.me .in{flex:1;min-width:0}
+.me .rk{font-size:22px;font-weight:900;line-height:1.2}.me .rk small{font-size:12px;opacity:.65;margin-left:6px}
+.bar{display:block;height:12px;margin:5px 0 3px;border-radius:99px;background:#e6eaf3;border:2px solid var(--navy);overflow:hidden}.bar i{display:block;height:100%;background:var(--yel)}
+.me .nx{font-size:12px;font-weight:700;opacity:.75}
+.nav{display:flex;gap:8px;margin-bottom:14px}.nav .btn{font-size:15px;padding:10px 4px;border-radius:16px;box-shadow:4px 4px 0 var(--navy)}
+.lab{margin:0 0 6px 4px;font-size:15px;color:#fff;-webkit-text-stroke:5px var(--navy);paint-order:stroke fill}
+.chips{display:flex;gap:6px;margin-bottom:14px}
+.chip{flex:1;padding:8px 0;border:4px solid var(--navy);border-radius:16px;background:#fff;font-size:17px;font-weight:900;box-shadow:3px 3px 0 var(--navy)}
+.chip.on{color:#fff;transform:translate(2px,2px);box-shadow:1px 1px 0 var(--navy)}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{position:relative;padding:10px 10px 8px;text-align:left;border-radius:20px;box-shadow:5px 5px 0 var(--navy);overflow:hidden}
+.tile:active{transform:translate(4px,4px);box-shadow:1px 1px 0 var(--navy)}
+.tile:disabled{opacity:.5;cursor:default}
+.tile.wide{grid-column:1/-1;background:var(--yel)}
+.tile .e{font-size:26px;line-height:1}.tile .n{display:block;margin-top:2px;font-size:18px;font-weight:900;line-height:1.5}
+.tile .c{font-size:12px;font-weight:800;opacity:.7}
+.tile .bar{height:8px;margin:3px 0 0}
 .note{margin-top:18px;padding:10px 12px;border-radius:14px;background:rgba(27,42,74,.82);color:#fff;font-size:12px;font-weight:700;line-height:1.6}
-.proto{display:inline-block;margin-bottom:4px;padding:2px 10px;border-radius:99px;background:var(--navy);color:#fff;font-size:12px}
 </style>
 <section id="home" class="screen on">
-  <div class="hd">
-    <span class="s out">おじワイズの</span>
-    <span class="b out">野球<small>なるほど</small>Q&amp;A</span></div>
-  <div class="hero"><img class="char" alt="おじワイズ" src="__CHAR__">
-    <div class="card bub">きょうは どのレベルに<br>ちょうせんする？</div></div>
-  <div id="levels"></div>
-  <button class="btn white" id="toZukan">📖 ルールずかん <span id="zcount"></span></button>
+  <div class="hd"><span class="s out">おじワイズの</span><span class="b out">野球<small>なるほど</small>Q&amp;A</span></div>
+  <div class="card me"><img class="char" alt="おじワイズ" src="__CHAR__">
+    <div class="in"><div class="rk" id="rk"></div><span class="bar"><i id="xpbar"></i></span><div class="nx" id="nx"></div></div></div>
+  <div class="nav"><button class="btn white" id="toBadge">🏅 バッジ</button><button class="btn white" id="toZukan">📖 ずかん</button><button class="btn white" id="toAcc">💾 きろく</button></div>
+  <p class="lab">① レベルをえらぶ</p>
+  <div class="chips" id="chips"></div>
+  <p class="lab">② ぶんやをえらんでスタート！</p>
+  <div class="tiles" id="tiles"></div>
   <div class="note">こたえは「公認野球規則 2026」（日本野球規則委員会）をもとにしています。少年野球の大会では、とくべつなルールがあることも。まよったら コーチにきいてみよう！</div>
 </section>
 
 <!-- ===== クイズ ===== -->
 <style>
-.top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
-.ic{flex:none;width:46px;height:46px;border-radius:50%;background:#fff;border:4px solid var(--navy);box-shadow:3px 3px 0 var(--navy);font-size:20px;font-weight:900;padding:0}
-.lvp{padding:4px 16px;border-radius:99px;border:4px solid var(--navy);background:var(--lv);color:#fff;font-size:20px;font-weight:900}
+.lvp{padding:4px 14px;border-radius:99px;border:4px solid var(--navy);background:var(--lv);color:#fff;font-size:16px;font-weight:900;white-space:nowrap}
 .dots{flex:1;display:flex;justify-content:flex-end;gap:4px}
-.dots i{width:14px;height:14px;border-radius:50%;border:3px solid var(--navy);background:#fff}
+.dots i{width:13px;height:13px;border-radius:50%;border:3px solid var(--navy);background:#fff}
 .dots i.ok{background:var(--ok)}.dots i.ng{background:var(--ng)}.dots i.now{background:var(--yel);transform:scale(1.2)}
 .qrow{display:flex;align-items:flex-end;gap:6px;margin-bottom:12px}
 .qrow .char{width:84px;flex:none}
+.bub{position:relative;flex:1;padding:14px 16px}
+.bub::before{content:"";position:absolute;left:-17px;bottom:26px;width:24px;height:24px;background:#fff;border-left:4px solid var(--navy);border-bottom:4px solid var(--navy);transform:rotate(45deg)}
 .q{font-size:20px;line-height:1.55;font-weight:900}
 .q b{display:inline-block;margin-right:6px;padding:0 10px;border-radius:99px;background:var(--lv);color:#fff}
 .field{overflow:hidden;margin-bottom:12px;background:#62c96e}
@@ -84,10 +97,14 @@ rt{font-size:.5em;font-weight:800}
 .ch em{flex:none;width:34px;height:34px;border-radius:50%;background:var(--navy);color:#fff;font-style:normal;text-align:center;line-height:34px}
 .ch.ok{background:#c9f5d3}.ch.ng{background:#ffd3dc}.ch:disabled{cursor:default}.ch.dim{opacity:.55}
 .fb{margin-top:14px;padding:16px;display:none}.fb.on{display:block;animation:in .35s cubic-bezier(.2,1.4,.4,1)}
-.fb h3{margin:0 0 6px;font-size:28px;font-weight:900}.fb h3.ok{color:#1ea446}.fb h3.ng{color:var(--ng)}
+.fb h3{margin:0 0 6px;font-size:26px;font-weight:900}.fb h3.ok{color:#1ea446}.fb h3.ng{color:var(--ng)}
+.fb h3 span{float:right;font-size:16px;color:#e08a00}
 .fb p{margin:0 0 10px;font-size:16px;font-weight:700;line-height:1.75}
 .rule{display:inline-block;margin-bottom:12px;padding:4px 12px;border-radius:10px;background:#eef2fb;font-size:13px}
 .row{display:flex;gap:10px}.row .btn{font-size:18px}
+#toast{position:fixed;left:50%;top:38%;z-index:9;transform:translate(-50%,-50%) scale(0);padding:10px 22px;border-radius:99px;border:4px solid var(--navy);background:var(--yel);box-shadow:5px 5px 0 var(--navy);font-size:26px;font-weight:900;white-space:nowrap;pointer-events:none}
+#toast.on{animation:toast 1.5s ease-out}
+@keyframes toast{0%{transform:translate(-50%,-50%) scale(0) rotate(-8deg)}15%{transform:translate(-50%,-50%) scale(1.15)}25%,80%{transform:translate(-50%,-50%) scale(1);opacity:1}100%{transform:translate(-50%,-80%) scale(1);opacity:0}}
 </style>
 <section id="quiz" class="screen">
   <div class="top"><button class="ic" id="back" aria-label="ホームへ">←</button><span class="lvp" id="lvp"></span><div class="dots" id="dots"></div></div>
@@ -96,47 +113,99 @@ rt{font-size:.5em;font-weight:800}
   <div id="choices"></div>
   <div class="card fb" id="fb"><h3 id="fbh"></h3><p id="fbp"></p><span class="rule" id="fbr"></span>
     <div class="row"><button class="btn white" id="replay">▶ もういちど</button><button class="btn" id="next">つぎへ →</button></div></div>
+  <div id="toast"></div>
 </section>
 
 <!-- ===== けっか ===== -->
 <style>
 .res{text-align:center;padding:22px 16px;margin-top:20px}
-.res .char{width:170px;margin:0 auto}
-.res .sc{font-size:64px;font-weight:900;line-height:1}.res .sc small{font-size:24px}
-.res .stars{font-size:38px;color:#f5b800;letter-spacing:4px}
-.res p{font-size:20px;margin:8px 0 18px}.res p small{font-size:14px;opacity:.7}
+.res .char{width:150px;margin:0 auto}
+.res .sc{font-size:60px;font-weight:900;line-height:1}.res .sc small{font-size:22px}
+.res .stars{font-size:36px;color:#f5b800;letter-spacing:4px}
+.res p{font-size:19px;margin:8px 0 12px}
+.xp{display:inline-block;margin-bottom:10px;padding:6px 18px;border-radius:99px;background:var(--yel);border:3px solid var(--navy);font-size:20px;font-weight:900}
+.up{margin:0 0 10px;padding:10px;border-radius:16px;background:#fff6c7;border:3px dashed var(--navy);font-size:17px;font-weight:900;line-height:1.6}
 .res .btn{margin-top:12px}
 </style>
 <section id="result" class="screen">
   <div class="card res"><img class="char" id="rchar" alt="" src="__CHAR__">
-    <div class="stars" id="rstars"></div><div class="sc"><span id="rsc"></span><small> / 10もん</small></div><p id="rmsg"></p>
+    <div class="stars" id="rstars"></div><div class="sc"><span id="rsc"></span><small id="rof"></small></div><p id="rmsg"></p>
+    <div class="xp" id="rxp"></div><div id="rup"></div>
     <button class="btn" id="again">もういちど ちょうせん</button><button class="btn white" id="rhome">ホームへ</button></div>
 </section>
 
 <!-- ===== ずかん ===== -->
 <style>
-.zh{flex:1;font-size:26px;font-weight:900}.zl{margin:18px 0 10px;font-size:24px;font-weight:900}
+.zl{margin:18px 0 10px;font-size:24px;font-weight:900}
 .z{margin-bottom:12px;padding:12px 14px}
 .z h4{margin:0 0 4px;font-size:19px;font-weight:900}.z h4 span{font-size:12px;padding:2px 8px;border-radius:99px;color:#fff;margin-right:6px;vertical-align:middle}
 .z p{margin:0;font-size:14px;font-weight:700;line-height:1.65}.z small{display:block;margin-top:4px;font-size:12px;opacity:.65}
 .z.lock{background:#e6eaf3;color:#8b95ab}
 </style>
 <section id="zukan" class="screen">
-  <div class="top"><button class="ic" id="zback" aria-label="ホームへ">←</button><span class="zh out">ルールずかん</span></div>
+  <div class="top"><button class="ic bk" aria-label="ホームへ">←</button><span class="zh out">ルールずかん</span></div>
   <div id="zlist"></div>
+</section>
+
+<!-- ===== バッジ ===== -->
+<style>
+.bgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.bd{padding:10px 4px 8px;text-align:center;border-radius:18px;box-shadow:4px 4px 0 var(--navy)}
+.bd .m{position:relative;width:72px;height:72px;margin:0 auto 4px;border-radius:50%;border:4px solid var(--navy);overflow:hidden}
+.bd .m img{position:absolute;left:50%;bottom:-16px;width:54px;transform:translateX(-50%)}
+.bd .e{position:absolute;right:calc(50% - 46px);top:6px;font-size:26px;filter:drop-shadow(0 2px 0 #fff)}
+.bd{position:relative}
+.bd b{display:block;font-size:13px;font-weight:900;line-height:1.3}.bd small{display:block;font-size:10.5px;font-weight:700;opacity:.7;line-height:1.35;margin-top:2px}
+.bd.lock{background:#e6eaf3;color:#8b95ab}.bd.lock .m{background:#cfd6e4!important}.bd.lock img{filter:grayscale(1) brightness(.4) opacity(.35)}.bd.lock .e{filter:grayscale(1) opacity(.4)}
+</style>
+<section id="badge" class="screen">
+  <div class="top"><button class="ic bk" aria-label="ホームへ">←</button><span class="zh out">バッジ <span id="bcount"></span></span></div>
+  <div class="bgrid" id="blist"></div>
+</section>
+
+<!-- ===== きろく（ほぞん） ===== -->
+<style>
+.acc{padding:16px;margin-bottom:14px}
+.acc h3{margin:0 0 8px;font-size:20px;font-weight:900}
+.acc p{margin:0 0 10px;font-size:14px;font-weight:700;line-height:1.7}
+.acc input{width:100%;margin-bottom:10px;padding:12px 14px;border:4px solid var(--navy);border-radius:16px;font-size:20px;font-weight:900;background:#f6f8fd}
+.code{display:block;margin:6px 0 10px;padding:10px;border-radius:14px;background:#eef2fb;border:3px dashed var(--navy);text-align:center;font-size:26px;font-weight:900;letter-spacing:2px;user-select:all}
+.msg{min-height:1.4em;margin-top:12px;font-size:14px;font-weight:800;color:var(--ng)}.msg.ok{color:#1ea446}
+</style>
+<section id="acc" class="screen">
+  <div class="top"><button class="ic bk" aria-label="ホームへ">←</button><span class="zh out">きろくのほぞん</span></div>
+  <div class="card acc" id="accNew">
+    <h3>💾 きろくをほぞんする</h3>
+    <p>ニックネームをきめると、経験値やバッジをほぞんできるよ。<br>※ 本名（ほんみょう）は つかわないでね。</p>
+    <form id="fNew"><input id="nick" maxlength="12" placeholder="ニックネーム（12もじまで）" autocomplete="off"><button class="btn">ほぞんをはじめる</button></form>
+    <div class="msg" id="mNew"></div>
+  </div>
+  <div class="card acc" id="accInfo">
+    <h3>💾 <span id="aNick"></span> さんのきろく</h3>
+    <p>ひきつぎコード（べつのスマホやタブレットで つづきからあそぶときに つかうよ。おうちの人とメモしておこう）</p>
+    <span class="code" id="aCode"></span>
+    <button class="btn white" id="syncNow">いますぐ ほぞん</button>
+    <div class="msg" id="mInfo"></div>
+  </div>
+  <div class="card acc" id="accLoad">
+    <h3>🔑 ひきつぎコードをもっている</h3>
+    <form id="fLoad"><input id="code" maxlength="11" placeholder="れい：ABCDE-FGH23" autocomplete="off" autocapitalize="characters"><button class="btn white">つづきからあそぶ</button></form>
+    <div class="msg" id="mLoad"></div>
+  </div>
 </section>
 </div>
 
 <script src="questions.js"></script>
 <script>
 const BOOK='公認野球規則2026 ';
+const CHAR=document.querySelector('.me .char').src;
 /* ---------- データの準備 ---------- */
 const ROUND=10;
 const RK=Object.keys(RUBY).sort((a,b)=>b.length-a.length);
 const RRE=new RegExp(RK.map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|'),'g');
 const rb=s=>s.replace(RRE,m=>`<ruby>${m}<rt>${RUBY[m]}</rt></ruby>`);
-LEVELS.forEach(L=>{L.qs=L.raw.map((r,i)=>({id:L.pre+(i+1),term:r[0],q:r[1],c:[r[2],r[3],r[4]],ex:r[5],rule:r[6],sc:r[7]}))});
-const TOTAL=LEVELS.reduce((n,L)=>n+L.qs.length,0);
+LEVELS.forEach((L,li)=>{L.qs=L.raw.map((r,i)=>({id:L.pre+(i+1),lv:li,term:r[0],q:r[1],c:[r[2],r[3],r[4]],ex:r[5],rule:r[6],sc:r[7],cat:r[8]}))});
+const ALL=LEVELS.flatMap(L=>L.qs);
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 
 /* ---------- 図のパターン ---------- */
@@ -172,55 +241,144 @@ const SC={
 };
 function scene(k){if(!k)return null;if(k.startsWith('r:')){const r={bat:'H'};k.slice(2).split('').forEach(b=>r['r'+b]='B'+b);return{runners:r}}return SC[k]||null}
 
-/* ---------- 保存（このブラウザだけ） ---------- */
-const KEY='ojiwise-qa-v1';let save={terms:{},best10:{}};
-try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.terms){save.terms=s.terms;save.best10=s.best10||{}}}catch(e){}
+/* ---------- 分野・階級・バッジの定義 ---------- */
+const $=id=>document.getElementById(id);
+const CAT={B:['⚾','バッター','#ff8787'],P:['🥎','ピッチャー','#74c0fc'],R:['🏃','ランナー','#8ce99a'],F:['🧤','守備','#ffc078'],I:['🚧','じゃま（妨害）','#d0bfff'],G:['🔢','得点・試合','#ffe066'],U:['🧑‍⚖️','審判・ことば','#96f2d7']};
+const RANKS=[[0,'たまひろい','🧺'],[100,'ベンチ入り','🪑'],[300,'レギュラー','🧢'],[700,'クリーンナップ','💪'],[1500,'キャプテン','🎖️'],[3000,'ルールはかせ','🎓']];
+const COMBO={3:[5,'ヒット！'],5:[10,'ホームラン！'],10:[30,'満塁ホームラン！']};
+const KAISEI=['a5','a18','a25','a47','a50'];
+const allDone=qs=>qs.length>0&&qs.every(Q=>save.terms[Q.id]);
+const nDone=()=>ALL.filter(Q=>save.terms[Q.id]).length;
+const BADGES=[
+ {id:'first',e:'⚾',n:'はじめの一歩',h:'クイズを1回やる',c:'#74c0fc',t:()=>save.rounds>=1},
+ {id:'hit',e:'✨',n:'ヒット',h:'3問れんぞく正解',c:'#8ce99a',t:x=>x.max>=3},
+ {id:'homer',e:'🎆',n:'ホームラン',h:'5問れんぞく正解',c:'#ffc078',t:x=>x.max>=5},
+ {id:'slam',e:'🏟️',n:'満塁ホームラン',h:'10問れんぞく正解',c:'#ff8787',t:x=>x.max>=10},
+ {id:'perfect',e:'💯',n:'パーフェクト',h:'10問ぜんぶ正解',c:'#ffe066',t:x=>x.perfect},
+ {id:'revenge',e:'🔥',n:'リベンジ',h:'まちがえた問題に正解',c:'#ffa8a8',t:x=>x.revenge},
+ {id:'days3',e:'📅',n:'3日できた',h:'3日あそぶ',c:'#96f2d7',t:()=>save.days.length>=3},
+ ...Object.keys(CAT).map(k=>({id:'cat'+k,e:CAT[k][0],n:CAT[k][1].replace(/（.*/,'')+'マスター',h:'この分野をぜんぶ正解',c:CAT[k][2],t:()=>allDone(ALL.filter(Q=>Q.cat===k))})),
+ ...LEVELS.map((L,i)=>({id:'lv'+i,e:['🥉','🥈','🥇'][i],n:L.name+'マスター',h:L.name+'をぜんぶ正解',c:L.col,t:()=>allDone(L.qs)})),
+ {id:'kaisei',e:'📜',n:'2026改正はかせ',h:'改正の5問をぜんぶ正解',c:'#d0bfff',t:()=>KAISEI.every(i=>save.terms[i])},
+ {id:'z10',e:'📖',n:'ずかん10',h:'10問マスター',c:'#a5d8ff',t:()=>nDone()>=10},
+ {id:'z50',e:'📚',n:'ずかん50',h:'50問マスター',c:'#b2f2bb',t:()=>nDone()>=50},
+ {id:'z100',e:'🏆',n:'ずかん100',h:'100問マスター',c:'#ffec99',t:()=>nDone()>=100},
+ {id:'king',e:'👑',n:'ルールの王さま',h:'ぜんぶの問題をマスター',c:'#ffd43b',t:()=>allDone(ALL)}
+];
+
+/* ---------- 保存（このブラウザ） ---------- */
+const KEY='ojiwise-qa-v1';
+let save={terms:{},best10:{},wrong:{},badges:{},days:[],rounds:0,xp:null,lv:'all',cloud:null,plan:'trial'};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.terms)Object.assign(save,s)}catch(e){}
+if(save.xp==null)save.xp=Object.keys(save.terms).length*10;   // 前の版の記録を引きつぐ
 const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}};
-const done=L=>L.qs.filter(Q=>save.terms[Q.id]).length;
+const rankOf=xp=>{let r=0;RANKS.forEach((k,i)=>{if(xp>=k[0])r=i});return r};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+function newBadges(x){const got=[];BADGES.forEach(b=>{if(!save.badges[b.id]&&b.t(x||{})){save.badges[b.id]=Date.now();got.push(b)}});return got}
+
+/* ---------- クラウド保存（Supabase）。つながらなくても遊べる ---------- */
+const SB={url:'https://qgzerjxqdklithczbfyi.supabase.co',key:'sb_publishable_NgPnbveru-cptn8sKv___g_vsyF8Z_7'};
+async function rpc(fn,body){const r=await fetch(SB.url+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SB.key,Authorization:'Bearer '+SB.key,'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw new Error('http '+r.status);return r.json()}
+const cloudData=()=>({terms:save.terms,best10:save.best10,wrong:save.wrong,badges:save.badges,days:save.days.slice(-60),rounds:save.rounds});
+async function push(){if(!save.cloud)return false;try{const r=await rpc('ojiwise_save',{p_code:save.cloud.code,p_nick:save.cloud.nick,p_xp:save.xp,p_data:cloudData()});if(r&&r.plan){save.plan=r.plan;persist()}return true}catch(e){return false}}
+function merge(r){const d=r.data||{};Object.assign(save.terms,d.terms||{});
+  Object.keys(d.best10||{}).forEach(k=>{save.best10[k]=Math.max(save.best10[k]||0,d.best10[k])});
+  Object.keys(d.wrong||{}).forEach(k=>{if(!save.terms[k])save.wrong[k]=1});
+  Object.keys(d.badges||{}).forEach(k=>{save.badges[k]=Math.min(save.badges[k]||Infinity,d.badges[k])});
+  save.days=[...new Set(save.days.concat(d.days||[]))].sort();save.rounds=Math.max(save.rounds,d.rounds||0);save.xp=Math.max(save.xp,r.xp||0);if(r.plan)save.plan=r.plan;persist()}
+async function pull(){if(!save.cloud)return;try{const r=await rpc('ojiwise_load',{p_code:save.cloud.code});if(r){merge(r);if($('home').classList.contains('on'))home()}}catch(e){}}
+const newCode=()=>{const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',v=new Uint8Array(10);crypto.getRandomValues(v);return Array.from(v,x=>A[x%32]).join('')};
+const fmtCode=c=>c.slice(0,5)+'-'+c.slice(5);
 
 /* ---------- 音 ---------- */
 let ac;function beep(fs){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();fs.forEach(([f,t,d])=>{const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f;o.connect(g);g.connect(ac.destination);const s=ac.currentTime+t;g.gain.setValueAtTime(.18,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.start(s);o.stop(s+d)})}catch(e){}}
 
 /* ---------- 画面 ---------- */
-const $=id=>document.getElementById(id);
 function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));window.scrollTo(0,0)}
 function react(el,cls){el.classList.remove('jump','wob');void el.offsetWidth;el.classList.add(cls)}
+function toast(t){const el=$('toast');el.textContent=t;el.classList.remove('on');void el.offsetWidth;el.classList.add('on')}
+const pool=()=>save.lv==='all'?ALL:LEVELS[save.lv].qs;
 
-function home(){document.body.className='lv0';cancel();let all=0;
-  $('levels').innerHTML=LEVELS.map((L,i)=>{const m=done(L),b=save.best10[i];all+=m;
-    return `<button class="card lv" data-i="${i}"><span class="pill" style="background:${L.col}"><ruby>${L.name}<rt style="-webkit-text-stroke:0;color:#fff">${L.kana}</rt></ruby></span><span class="t">${L.sub}<small>${ROUND}もんずつ${b!=null?'・ベスト'+b:''}</small><span class="bar"><i style="width:${m/L.qs.length*100}%;background:${L.col}"></i></span></span><span class="st">${m}<small>/${L.qs.length}</small></span></button>`}).join('');
-  $('zcount').textContent=`（${all}/${TOTAL}）`;show('home')}
-$('levels').addEventListener('click',e=>{const b=e.target.closest('.lv');if(b)start(+b.dataset.i)});
+function home(){document.body.className='lv'+save.lv;cancel();
+  const r=rankOf(save.xp),nx=RANKS[r+1],lo=RANKS[r][0];
+  $('rk').innerHTML=`${RANKS[r][2]} ${RANKS[r][1]}<small>${save.cloud?save.cloud.nick+' さん':''}</small>`;
+  $('xpbar').style.width=(nx?(save.xp-lo)/(nx[0]-lo)*100:100)+'%';
+  $('nx').textContent=nx?`けいけんち ${save.xp}　つぎの「${nx[1]}」まで あと ${nx[0]-save.xp}`:`けいけんち ${save.xp}　さいこうランク！`;
+  $('chips').innerHTML=[['all','ぜんぶ','#1b2a4a']].concat(LEVELS.map((L,i)=>[i,L.name,L.col])).map(([v,n,c])=>`<button class="chip${String(save.lv)===String(v)?' on':''}" data-v="${v}" style="${String(save.lv)===String(v)?'background:'+c:''}">${n}</button>`).join('');
+  const P=pool(),m=P.filter(Q=>save.terms[Q.id]).length,weak=P.filter(Q=>save.wrong[Q.id]).length;
+  const tile=(k,e,n,qs,cls,col)=>{const d=qs.filter(Q=>save.terms[Q.id]).length;return `<button class="card tile ${cls||''}" data-k="${k}" ${qs.length?'':'disabled'} style="${col?'background:'+col:''}"><span class="e">${e}</span><span class="n">${rb(n)}</span><span class="c">マスター ${d}/${qs.length}</span><span class="bar"><i style="width:${qs.length?d/qs.length*100:0}%;background:var(--navy)"></i></span></button>`};
+  $('tiles').innerHTML=tile('mix','🎲','ぜんぶミックス',P,'wide')
+    +Object.keys(CAT).map(k=>tile(k,CAT[k][0],CAT[k][1],P.filter(Q=>Q.cat===k),'',CAT[k][2])).join('')
+    +`<button class="card tile" data-k="weak" ${weak?'':'disabled'}><span class="e">🔁</span><span class="n">にがて復習</span><span class="c">${weak?weak+'問 のこっているよ':'いまは ないよ'}</span></button>`;
+  show('home')}
+$('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;save.lv=b.dataset.v==='all'?'all':+b.dataset.v;persist();home()});
+$('tiles').addEventListener('click',e=>{const b=e.target.closest('.tile');if(b&&!b.disabled)start(b.dataset.k)});
 
 let st={};
-function start(i){const L=LEVELS[i],un=shuffle(L.qs.filter(Q=>!save.terms[Q.id])),ma=shuffle(L.qs.filter(Q=>save.terms[Q.id]));
-  st={lv:i,idx:0,res:[],qs:shuffle(un.concat(ma).slice(0,ROUND))};document.body.className='lv'+i;$('lvp').textContent=L.name;show('quiz');ask()}
-function ask(){const Q=st.qs[st.idx];st.done=false;st.sc=scene(Q.sc);
-  $('dots').innerHTML=st.qs.map((_,k)=>`<i class="${k<st.idx?(st.res[k]?'ok':'ng'):k===st.idx?'now':''}"></i>`).join('');
+function start(k){const base=pool().filter(Q=>k==='mix'?true:k==='weak'?save.wrong[Q.id]:Q.cat===k);if(!base.length)return home();
+  const un=shuffle(base.filter(Q=>!save.terms[Q.id])),ma=shuffle(base.filter(Q=>save.terms[Q.id]));
+  st={k,idx:0,res:[],qs:shuffle((k==='weak'?shuffle(base):un.concat(ma)).slice(0,ROUND)),xp:0,streak:0,max:0,revenge:false,rank0:rankOf(save.xp)};
+  show('quiz');ask()}
+function ask(){const Q=st.qs[st.idx],L=LEVELS[Q.lv];st.done=false;st.sc=scene(Q.sc);
+  document.body.className='lv'+Q.lv;$('lvp').textContent=L.name+'・'+CAT[Q.cat][1].replace(/（.*/,'');
+  $('dots').innerHTML=st.qs.map((_,i)=>`<i class="${i<st.idx?(st.res[i]?'ok':'ng'):i===st.idx?'now':''}"></i>`).join('');
   $('q').innerHTML=`<b>Q${st.idx+1}</b>`+rb(Q.q);
   $('choices').innerHTML=shuffle([0,1,2]).map((k,j)=>`<button class="btn ch" data-k="${k}"><em>${'ABC'[j]}</em><span>${rb(Q.c[k])}</span></button>`).join('');
   $('fb').classList.remove('on');$('fieldCard').style.display=st.sc?'':'none';if(st.sc)draw(st.sc);window.scrollTo(0,0)}
 $('choices').addEventListener('click',e=>{const b=e.target.closest('.ch');if(!b||st.done)return;st.done=true;
-  const Q=st.qs[st.idx],k=+b.dataset.k,ok=k===0;st.res[st.idx]=ok;
+  const Q=st.qs[st.idx],k=+b.dataset.k,ok=k===0;st.res[st.idx]=ok;let gain=0;
   document.querySelectorAll('.ch').forEach(c=>{const j=+c.dataset.k;c.disabled=true;c.classList.add(j===0?'ok':j===k?'ng':'dim')});
-  if(ok){save.terms[Q.id]=1;persist();beep([[660,0,.12],[990,.12,.25]]);react($('qchar'),'jump')}else{beep([[220,0,.3]]);react($('qchar'),'wob')}
+  if(ok){gain=10;st.streak++;st.max=Math.max(st.max,st.streak);
+    if(COMBO[st.streak]){gain+=COMBO[st.streak][0];toast('🔥 '+st.streak+'れんぞく '+COMBO[st.streak][1])}
+    if(save.wrong[Q.id]){delete save.wrong[Q.id];st.revenge=true}
+    save.terms[Q.id]=1;save.xp+=gain;st.xp+=gain;beep([[660,0,.12],[990,.12,.25]]);react($('qchar'),'jump')}
+  else{st.streak=0;save.wrong[Q.id]=1;beep([[220,0,.3]]);react($('qchar'),'wob')}
+  persist();
   const good=['ナイス！せいかい！','そのとおり！','やるね〜！せいかい！'],bad=['おしい！','ドンマイ！'];
-  $('fbh').className=ok?'ok':'ng';$('fbh').textContent=(ok?'◯ '+good[st.idx%3]:'✕ '+bad[st.idx%2]);
+  $('fbh').className=ok?'ok':'ng';$('fbh').innerHTML=(ok?'◯ '+good[st.idx%3]+`<span>+${gain}</span>`:'✕ '+bad[st.idx%2]);
   $('fbp').innerHTML=(ok?'':'こたえは「'+rb(Q.c[0])+'」。<br>')+rb(Q.ex);
-  $('fbr').textContent='📘 '+BOOK+Q.rule;$('next').textContent=st.idx===ROUND-1?'けっかへ →':'つぎへ →';
+  $('fbr').textContent='📘 '+BOOK+Q.rule;$('next').textContent=st.idx===st.qs.length-1?'けっかへ →':'つぎへ →';
   const anim=st.sc&&st.sc.steps;$('replay').style.display=anim?'':'none';
   $('fb').classList.add('on');if(anim)play(st.sc);
   setTimeout(()=>$('fb').scrollIntoView({behavior:'smooth',block:'nearest'}),350)});
 $('replay').onclick=()=>{play(st.sc);$('fld').scrollIntoView({behavior:'smooth',block:'center'})};
-$('next').onclick=()=>{if(st.idx<ROUND-1){st.idx++;ask()}else result()};
-function result(){cancel();const n=st.res.filter(Boolean).length,s=Math.round(n/2);if(n>(save.best10[st.lv]||0)){save.best10[st.lv]=n;persist()}
-  $('rstars').textContent='★'.repeat(s)+'☆'.repeat(5-s);$('rsc').textContent=n;
-  const L=LEVELS[st.lv];$('rmsg').innerHTML=(n===ROUND?'パーフェクト！ルールはかせだ！':n>=6?'いいかんじ！あと すこし！':'だいじょうぶ！もう1かい やってみよう')+`<br><small>${L.name}マスター ${done(L)}/${L.qs.length}</small>`;
-  show('result');react($('rchar'),n>=6?'jump':'wob');if(n===ROUND)beep([[523,0,.15],[659,.15,.15],[784,.3,.15],[1047,.45,.4]])}
-$('again').onclick=()=>start(st.lv);$('rhome').onclick=home;$('back').onclick=home;$('zback').onclick=home;
+$('next').onclick=()=>{if(st.idx<st.qs.length-1){st.idx++;ask()}else result()};
+function result(){cancel();const len=st.qs.length,n=st.res.filter(Boolean).length,s=Math.round(n/len*5);
+  save.rounds++;const d=today();if(!save.days.includes(d))save.days.push(d);
+  if(len===ROUND&&save.lv!=='all'&&st.k==='mix'&&n>(save.best10[save.lv]||0))save.best10[save.lv]=n;
+  const got=newBadges({max:st.max,perfect:len===ROUND&&n===len,revenge:st.revenge}),r1=rankOf(save.xp);persist();push();
+  document.body.className='lv'+save.lv;
+  $('rstars').textContent='★'.repeat(s)+'☆'.repeat(5-s);$('rsc').textContent=n;$('rof').textContent=` / ${len}もん`;
+  $('rmsg').textContent=n===len?'パーフェクト！すごい！':n>=len*.6?'いいかんじ！あと すこし！':'だいじょうぶ！もう1かい やってみよう';
+  $('rxp').textContent=`けいけんち +${st.xp}`;
+  $('rup').innerHTML=(r1>st.rank0?`<div class="up">🎉 ランクアップ！<br>${RANKS[r1][2]} ${RANKS[r1][1]} になったよ</div>`:'')
+    +got.map(b=>`<div class="up">🏅 バッジ ゲット！<br>${b.e} ${rb(b.n)}</div>`).join('');
+  show('result');react($('rchar'),n>=len*.6?'jump':'wob');if(n===len||got.length||r1>st.rank0)beep([[523,0,.15],[659,.15,.15],[784,.3,.15],[1047,.45,.4]])}
+$('again').onclick=()=>start(st.k);$('rhome').onclick=home;$('back').onclick=home;
+document.querySelectorAll('.bk').forEach(b=>b.onclick=home);
+
 $('toZukan').onclick=()=>{$('zlist').innerHTML=LEVELS.map(L=>{const m=L.qs.filter(Q=>save.terms[Q.id]);
-  return `<h3 class="zl out">${L.name} ${m.length}/${L.qs.length}</h3>`+m.map(Q=>`<div class="card z"><h4><span style="background:${L.col}">${L.name}</span>${rb(Q.term)}</h4><p>${rb(Q.ex)}</p><small>📘 ${BOOK}${Q.rule}</small></div>`).join('')
+  return `<h3 class="zl out">${L.name} ${m.length}/${L.qs.length}</h3>`+m.map(Q=>`<div class="card z"><h4><span style="background:${L.col}">${CAT[Q.cat][0]} ${L.name}</span>${rb(Q.term)}</h4><p>${rb(Q.ex)}</p><small>📘 ${BOOK}${Q.rule}</small></div>`).join('')
   +(m.length<L.qs.length?`<div class="card z lock"><h4>？？？ × ${L.qs.length-m.length}</h4><p>クイズに せいかいすると ひらくよ</p></div>`:'')}).join('');show('zukan')};
+$('toBadge').onclick=()=>{$('bcount').textContent=`${Object.keys(save.badges).length}/${BADGES.length}`;
+  $('blist').innerHTML=BADGES.map(b=>{const on=save.badges[b.id];return `<div class="card bd${on?'':' lock'}"><div class="m" style="background:${b.c}"><img alt="" src="${CHAR}"></div><span class="e">${b.e}</span><b>${on?rb(b.n):'？？？'}</b><small>${rb(b.h)}</small></div>`}).join('');show('badge')};
+
+/* ---------- きろくのほぞん ---------- */
+function accView(){const c=save.cloud;$('accNew').style.display=c?'none':'';$('accInfo').style.display=c?'':'none';
+  if(c){$('aNick').textContent=c.nick;$('aCode').textContent=fmtCode(c.code)}['mNew','mInfo','mLoad'].forEach(i=>{$(i).textContent='';$(i).className='msg'})}
+$('toAcc').onclick=()=>{accView();show('acc')};
+const say=(id,t,ok)=>{$(id).textContent=t;$(id).className='msg'+(ok?' ok':'')};
+$('fNew').addEventListener('submit',async e=>{e.preventDefault();const nick=$('nick').value.trim();
+  if(!nick)return say('mNew','ニックネームを いれてね');
+  say('mNew','ほぞんちゅう…',1);save.cloud={code:newCode(),nick};
+  if(await push()){persist();accView();say('mInfo','ほぞんできたよ！',1)}else{save.cloud=null;say('mNew','ほぞんできなかったよ。インターネットを たしかめて、もういちど ためしてね')}});
+$('syncNow').onclick=async()=>{say('mInfo','ほぞんちゅう…',1);say('mInfo',await push()?'ほぞんできたよ！':'ほぞんできなかったよ。インターネットを たしかめてね',1)};
+$('fLoad').addEventListener('submit',async e=>{e.preventDefault();const code=$('code').value.toUpperCase().replace(/[^A-Z0-9]/g,'');
+  if(!/^[A-HJ-NP-Z2-9]{10}$/.test(code))return say('mLoad','コードは 10もじ だよ。もういちど たしかめてね');
+  say('mLoad','さがしているよ…',1);
+  try{const r=await rpc('ojiwise_load',{p_code:code});if(!r)return say('mLoad','そのコードの きろくが みつからなかったよ');
+    save.cloud={code,nick:r.nick};merge(r);newBadges();persist();push();accView();say('mInfo','つづきから あそべるよ！',1)}
+  catch(err){say('mLoad','つながらなかったよ。インターネットを たしかめてね')}});
 
 /* ---------- グラウンド図 ---------- */
 const NS='http://www.w3.org/2000/svg',fld=$('fld');
@@ -256,7 +414,7 @@ function play(sc){draw(sc);const steps=sc.steps||[],end=Math.max(...steps.map(s=
         if(!reduce)t.animate([{opacity:0,transform:'scale(.5)'},{opacity:1,transform:'scale(1.15)'},{transform:'scale(1)'}],{duration:320});t.style.transformOrigin=`${s.x||200}px ${s.y||150}px`}});
     if(T<end)raf=requestAnimationFrame(frame)}
   raf=requestAnimationFrame(frame)}
-home();
+home();pull();
 </script>
 </body>
 </html>
