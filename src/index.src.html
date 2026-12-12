@@ -56,6 +56,10 @@ rt{font-size:.5em;font-weight:800}
 .lab{margin:0 0 6px 4px;font-size:15px;color:#fff;-webkit-text-stroke:5px var(--navy);paint-order:stroke fill}
 .chips{display:flex;gap:5px;margin-bottom:14px}
 .chip{flex:1;padding:8px 0;border:4px solid var(--navy);border-radius:16px;background:#fff;font-size:15px;font-weight:900;box-shadow:3px 3px 0 var(--navy)}
+.rbrow{display:flex;justify-content:flex-end;margin:-6px 0 12px}
+.rbt{padding:5px 12px;border:3px solid var(--navy);border-radius:99px;background:#fff;font-size:13px;font-weight:900;color:var(--navy);box-shadow:2px 2px 0 var(--navy)}
+.rbt.on{background:var(--yel)}
+.rbt ruby rt{font-size:.55em}
 .chip.on{color:#fff;transform:translate(2px,2px);box-shadow:1px 1px 0 var(--navy)}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .tile{position:relative;padding:10px 10px 8px;text-align:left;border-radius:20px;box-shadow:5px 5px 0 var(--navy);overflow:hidden}
@@ -74,6 +78,7 @@ rt{font-size:.5em;font-weight:800}
   <div class="nav"><button class="btn white" id="toBadge">🏅 バッジ</button><button class="btn white" id="toZukan">📖 ずかん</button><button class="btn white" id="toAcc">💾 きろく</button></div>
   <p class="lab">① レベルをえらぶ</p>
   <div class="chips" id="chips"></div>
+  <div class="rbrow" id="rbrow"></div>
   <p class="lab" id="lab2">② ぶんやをえらんでスタート！</p>
   <div class="tiles" id="tiles"></div>
   <div class="note" id="note"></div>
@@ -225,7 +230,8 @@ const CHAR=document.querySelector('.me .char').src;
 const ROUND=10;
 const RK=Object.keys(RUBY).sort((a,b)=>b.length-a.length);
 const RRE=new RegExp(RK.map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|'),'g');
-const rb=s=>s.replace(RRE,m=>`<ruby>${m}<rt>${RUBY[m]}</rt></ruby>`);
+let RB_ON=true;   // ふりがなの ある/なし（子ども用のみ。おとな用は もとから なし）
+const rb=s=>!RB_ON?s:s.replace(RRE,m=>`<ruby>${m}<rt>${RUBY[m]}</rt></ruby>`);
 LEVELS.forEach((L,li)=>{L.qs=L.raw.map((r,i)=>({id:L.pre+(i+1),lv:li,term:r[0],q:r[1],c:[r[2],r[3],r[4]],ex:r[5],rule:r[6],sc:r[7],cat:r[8]}))});
 const ALL=LEVELS.filter(L=>!L.adult).flatMap(L=>L.qs),UMP=LEVELS.filter(L=>L.adult).flatMap(L=>L.qs);
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -306,8 +312,9 @@ const BADGES=[
 
 /* ---------- 保存（このブラウザ） ---------- */
 const KEY='ojiwise-qa-v1';
-let save={terms:{},best10:{},wrong:{},badges:{},days:[],rounds:0,xp:null,lv:'all',cloud:null,plan:'trial',team:null};
+let save={terms:{},best10:{},wrong:{},badges:{},days:[],rounds:0,xp:null,lv:'all',cloud:null,plan:'trial',team:null,ruby:true};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.terms)Object.assign(save,s)}catch(e){}
+RB_ON=save.ruby!==false;
 if(save.xp==null)save.xp=Object.keys(save.terms).length*10;   // 前の版の記録を引きつぐ
 const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}};
 const rankOf=xp=>{let r=0;RANKS.forEach((k,i)=>{if(xp>=k[0])r=i});return r};
@@ -350,12 +357,14 @@ function home(){document.body.className='lv'+save.lv;cancel();
   $('nx').textContent=nx?`けいけんち ${save.xp}　つぎの「${nx[1]}」まで あと ${nx[0]-save.xp}`:`けいけんち ${save.xp}　さいこうランク！`;
   $('note').textContent=isU()?NOTE_UMP:NOTE_KID;$('lab2').textContent=isU()?'② 分野をえらんでスタート（おとな用）':'② ぶんやをえらんでスタート！';
   $('chips').innerHTML=[['all','ぜんぶ','#1b2a4a']].concat(LEVELS.map((L,i)=>[i,L.name,L.col])).map(([v,n,c])=>`<button class="chip${String(save.lv)===String(v)?' on':''}" data-v="${v}" style="${String(save.lv)===String(v)?'background:'+c:''}">${n}</button>`).join('');
+  $('rbrow').style.display=isU()?'none':'';$('rbrow').innerHTML=`<button class="rbt${RB_ON?' on':''}" id="rbt" aria-pressed="${RB_ON}">ふりがな：${RB_ON?'あり ✓':'なし'}</button>`;
   const P=pool(),m=P.filter(Q=>save.terms[Q.id]).length,weak=P.filter(Q=>save.wrong[Q.id]).length;
   const tile=(k,e,n,qs,cls,col)=>{const d=qs.filter(Q=>save.terms[Q.id]).length;return `<button class="card tile ${cls||''}" data-k="${k}" ${qs.length?'':'disabled'} style="${col?'background:'+col:''}"><span class="e">${e}</span><span class="n">${isU()?n:rb(n)}</span><span class="c">マスター ${d}/${qs.length}</span><span class="bar"><i style="width:${qs.length?d/qs.length*100:0}%;background:var(--navy)"></i></span></button>`};
   $('tiles').innerHTML=tile('mix','🎲',isU()?'審判ミックス':'ぜんぶミックス',P,'wide')
     +(isU()?UCAT:KCAT).map(k=>tile(k,CAT[k][0],CAT[k][1],P.filter(Q=>Q.cat===k),'',CAT[k][2])).join('')
     +`<button class="card tile" data-k="weak" ${weak?'':'disabled'}><span class="e">🔁</span><span class="n">${isU()?'苦手の復習':rb('にがて復習')}</span><span class="c">${weak?weak+'問 のこっているよ':'いまは ないよ'}</span></button>`;
   show('home')}
+$('rbrow').addEventListener('click',e=>{if(!e.target.closest('#rbt'))return;save.ruby=!RB_ON;RB_ON=save.ruby;persist();home()});
 $('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;save.lv=b.dataset.v==='all'?'all':+b.dataset.v;persist();home()});
 $('tiles').addEventListener('click',e=>{const b=e.target.closest('.tile');if(b&&!b.disabled)start(b.dataset.k)});
 
