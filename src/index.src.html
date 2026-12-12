@@ -170,6 +170,10 @@ rt{font-size:.5em;font-weight:800}
 .acc p{margin:0 0 10px;font-size:14px;font-weight:700;line-height:1.7}
 .acc input{width:100%;margin-bottom:10px;padding:12px 14px;border:4px solid var(--navy);border-radius:16px;font-size:20px;font-weight:900;background:#f6f8fd}
 .code{display:block;margin:6px 0 10px;padding:10px;border-radius:14px;background:#eef2fb;border:3px dashed var(--navy);text-align:center;font-size:26px;font-weight:900;letter-spacing:2px;user-select:all}
+.parent{margin:2px 0 12px;padding:10px 12px;border-radius:12px;background:#f6f8fd;font-size:12px;font-weight:700;line-height:1.7;color:#33415f}
+.parent b{display:block;font-size:13px;margin-bottom:2px}
+.parent label{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:14px;font-weight:900;color:var(--navy)}
+.parent input{width:22px;height:22px;margin:0;flex:none}
 .msg{min-height:1.4em;margin-top:12px;font-size:14px;font-weight:800;color:var(--ng)}.msg.ok{color:#1ea446}
 </style>
 <section id="acc" class="screen">
@@ -186,6 +190,24 @@ rt{font-size:.5em;font-weight:800}
     <span class="code" id="aCode"></span>
     <button class="btn white" id="syncNow">いますぐ ほぞん</button>
     <div class="msg" id="mInfo"></div>
+  </div>
+  <div class="card acc" id="accTeam">
+    <h3>🤝 チームとつなぐ</h3>
+    <div id="teamOn">
+      <p><b id="tName"></b> とつながっているよ。<br>かんとく・コーチが、きみのクイズのすすみぐあいを見て おうえんしてくれるよ。</p>
+      <button class="btn white" id="unlink">つなぐのを やめる</button>
+    </div>
+    <form id="fTeam">
+      <p>チームから「選手コード」（8もじ）をもらったら、ここに いれてね。</p>
+      <input id="link" maxlength="9" placeholder="れい：ABCD2345" autocomplete="off" autocapitalize="characters">
+      <div class="parent">
+        <b>保護者の方へ</b>
+        チームとつなぐと、このクイズの記録（ニックネーム・経験値・分野ごとの正解の状況・遊んだ日）を、チームの監督・コーチが見られるようになります。本名やメールアドレスは送りません。つなぐのは、いつでもこの画面からやめられます。
+        <label><input type="checkbox" id="consent"> 保護者として内容を確認し、同意します</label>
+      </div>
+      <button class="btn">チームとつなぐ</button>
+    </form>
+    <div class="msg" id="mTeam"></div>
   </div>
   <div class="card acc" id="accLoad">
     <h3>🔑 ひきつぎコードをもっている</h3>
@@ -284,7 +306,7 @@ const BADGES=[
 
 /* ---------- 保存（このブラウザ） ---------- */
 const KEY='ojiwise-qa-v1';
-let save={terms:{},best10:{},wrong:{},badges:{},days:[],rounds:0,xp:null,lv:'all',cloud:null,plan:'trial'};
+let save={terms:{},best10:{},wrong:{},badges:{},days:[],rounds:0,xp:null,lv:'all',cloud:null,plan:'trial',team:null};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.terms)Object.assign(save,s)}catch(e){}
 if(save.xp==null)save.xp=Object.keys(save.terms).length*10;   // 前の版の記録を引きつぐ
 const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}};
@@ -295,13 +317,17 @@ function newBadges(x){const got=[];BADGES.forEach(b=>{if(!save.badges[b.id]&&b.t
 /* ---------- クラウド保存（Supabase）。つながらなくても遊べる ---------- */
 const SB={url:'https://qgzerjxqdklithczbfyi.supabase.co',key:'sb_publishable_NgPnbveru-cptn8sKv___g_vsyF8Z_7'};
 async function rpc(fn,body){const r=await fetch(SB.url+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SB.key,Authorization:'Bearer '+SB.key,'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw new Error('http '+r.status);return r.json()}
-const cloudData=()=>({terms:save.terms,best10:save.best10,wrong:save.wrong,badges:save.badges,days:save.days.slice(-60),rounds:save.rounds});
+// sum：チームの監督・コーチの画面（TO-DA）に出す集計。問題の中身を知らなくても表示できる形にしておく
+function summary(){const d=qs=>[qs.filter(Q=>save.terms[Q.id]).length,qs.length],cat={};
+  ALL.forEach(Q=>{cat[Q.cat]=cat[Q.cat]||[];cat[Q.cat].push(Q)});Object.keys(cat).forEach(k=>cat[k]=d(cat[k]));const R=RANKS[rankOf(save.xp)];
+  return{v:1,rank:R[2]+' '+R[1],all:d(ALL),cat,weak:ALL.filter(Q=>save.wrong[Q.id]).length}}
+const cloudData=()=>({terms:save.terms,best10:save.best10,wrong:save.wrong,badges:save.badges,days:save.days.slice(-60),rounds:save.rounds,sum:summary()});
 async function push(){if(!save.cloud)return false;try{const r=await rpc('ojiwise_save',{p_code:save.cloud.code,p_nick:save.cloud.nick,p_xp:save.xp,p_data:cloudData()});if(r&&r.plan){save.plan=r.plan;persist()}return true}catch(e){return false}}
 function merge(r){const d=r.data||{};Object.assign(save.terms,d.terms||{});
   Object.keys(d.best10||{}).forEach(k=>{save.best10[k]=Math.max(save.best10[k]||0,d.best10[k])});
   Object.keys(d.wrong||{}).forEach(k=>{if(!save.terms[k])save.wrong[k]=1});
   Object.keys(d.badges||{}).forEach(k=>{save.badges[k]=Math.min(save.badges[k]||Infinity,d.badges[k])});
-  save.days=[...new Set(save.days.concat(d.days||[]))].sort();save.rounds=Math.max(save.rounds,d.rounds||0);save.xp=Math.max(save.xp,r.xp||0);if(r.plan)save.plan=r.plan;persist()}
+  save.days=[...new Set(save.days.concat(d.days||[]))].sort();save.rounds=Math.max(save.rounds,d.rounds||0);save.xp=Math.max(save.xp,r.xp||0);if(r.plan)save.plan=r.plan;save.team=r.team||null;persist()}
 async function pull(){if(!save.cloud)return;try{const r=await rpc('ojiwise_load',{p_code:save.cloud.code});if(r){merge(r);if($('home').classList.contains('on'))home()}}catch(e){}}
 const newCode=()=>{const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',v=new Uint8Array(10);crypto.getRandomValues(v);return Array.from(v,x=>A[x%32]).join('')};
 const fmtCode=c=>c.slice(0,5)+'-'+c.slice(5);
@@ -383,8 +409,9 @@ $('toBadge').onclick=()=>{$('bcount').textContent=`${Object.keys(save.badges).le
   $('blist').innerHTML=BADGES.map(b=>{const on=save.badges[b.id];return `<div class="card bd${on?'':' lock'}"><div class="m" style="background:${b.c}"><img alt="" src="${CHAR}"></div><span class="e">${b.e}</span><b>${on?rb(b.n):'？？？'}</b><small>${rb(b.h)}</small></div>`}).join('');show('badge')};
 
 /* ---------- きろくのほぞん ---------- */
-function accView(){const c=save.cloud;$('accNew').style.display=c?'none':'';$('accInfo').style.display=c?'':'none';
-  if(c){$('aNick').textContent=c.nick;$('aCode').textContent=fmtCode(c.code)}['mNew','mInfo','mLoad'].forEach(i=>{$(i).textContent='';$(i).className='msg'})}
+function teamView(){const on=!!save.team;$('accTeam').style.display=save.cloud?'':'none';$('teamOn').style.display=on?'':'none';$('fTeam').style.display=on?'none':'';if(on)$('tName').textContent=save.team;$('consent').checked=false}
+function accView(){const c=save.cloud;$('accNew').style.display=c?'none':'';$('accInfo').style.display=c?'':'none';teamView();
+  if(c){$('aNick').textContent=c.nick;$('aCode').textContent=fmtCode(c.code)}['mNew','mInfo','mLoad','mTeam'].forEach(i=>{$(i).textContent='';$(i).className='msg'})}
 $('toAcc').onclick=()=>{accView();show('acc')};
 const say=(id,t,ok)=>{$(id).textContent=t;$(id).className='msg'+(ok?' ok':'')};
 $('fNew').addEventListener('submit',async e=>{e.preventDefault();const nick=$('nick').value.trim();
@@ -398,6 +425,18 @@ $('fLoad').addEventListener('submit',async e=>{e.preventDefault();const code=$('
   try{const r=await rpc('ojiwise_load',{p_code:code});if(!r)return say('mLoad','そのコードの きろくが みつからなかったよ');
     save.cloud={code,nick:r.nick};merge(r);newBadges();persist();push();accView();say('mInfo','つづきから あそべるよ！',1)}
   catch(err){say('mLoad','つながらなかったよ。インターネットを たしかめてね')}});
+
+$('fTeam').addEventListener('submit',async e=>{e.preventDefault();const link=$('link').value.toUpperCase().replace(/[^A-Z0-9]/g,'');
+  if(!/^[A-HJ-NP-Z2-9]{8}$/.test(link))return say('mTeam','選手コードは 8もじ だよ。もういちど たしかめてね');
+  if(!$('consent').checked)return say('mTeam','おうちの人に よんでもらって、チェックを いれてね');
+  say('mTeam','つないでいるよ…',1);
+  try{await push();const r=await rpc('ojiwise_link',{p_code:save.cloud.code,p_link:link,p_consent:true});
+    if(!r||!r.ok)return say('mTeam',r&&r.reason==='no_record'?'さきに「いますぐ ほぞん」を おしてから ためしてね':'その選手コードは みつからなかったよ。チームに たしかめてね');
+    save.team=r.team;persist();$('link').value='';teamView();say('mTeam',r.team+' と つながったよ！',1)}
+  catch(err){say('mTeam','つながらなかったよ。インターネットを たしかめてね')}});
+$('unlink').onclick=async()=>{say('mTeam','やめているよ…',1);
+  try{await rpc('ojiwise_unlink',{p_code:save.cloud.code});save.team=null;persist();teamView();say('mTeam','チームと つなぐのを やめたよ',1)}
+  catch(err){say('mTeam','つながらなかったよ。インターネットを たしかめてね')}};
 
 /* ---------- グラウンド図 ---------- */
 const NS='http://www.w3.org/2000/svg',fld=$('fld');
