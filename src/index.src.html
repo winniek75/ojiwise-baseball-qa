@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>おじワイズの野球なるほどQ&A</title>
-<meta name="claude:search" content="子ども向けの野球ルール学習クイズアプリ。初級・中級・上級のレベルと、バッター・ピッチャー・ランナー・守備など7つの分野をえらんで3択クイズに答える。正解で経験値がたまり階級が上がり、連続正解ボーナスやバッジ、ルールずかん、にがて復習がある。キャラクター「おじワイズ」が案内する明るいポップなデザイン。">
+<meta name="claude:search" content="子ども向けの野球ルール学習クイズアプリ。初級・中級・上級のレベルと、おとな用の審判モード（ジェスチャー・立ち位置・4人制の動き）があり、バッター・ピッチャー・ランナー・守備など7つの分野をえらんで3択クイズに答える。正解で経験値がたまり階級が上がり、連続正解ボーナスやバッジ、ルールずかん、にがて復習がある。キャラクター「おじワイズ」が案内する明るいポップなデザイン。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@700;800;900&display=swap" rel="stylesheet">
 <style>
@@ -12,7 +12,7 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0}
 body{font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Yu Gothic",sans-serif;font-weight:800;color:var(--navy);background:var(--bg);transition:background .4s;overflow-x:hidden}
-body.lv0{--bg:#40bef5;--lv:#34c759} body.lv1{--bg:#ffb03b;--lv:#ff9500} body.lv2{--bg:#8c6ef0;--lv:#ff456e} body.lvall{--bg:#40bef5;--lv:#1b2a4a}
+body.lv0{--bg:#40bef5;--lv:#34c759} body.lv1{--bg:#ffb03b;--lv:#ff9500} body.lv2{--bg:#8c6ef0;--lv:#ff456e} body.lvall{--bg:#40bef5;--lv:#1b2a4a} body.lv3{--bg:#6b8794;--lv:#343a40}
 body::before{content:"";position:fixed;left:50%;top:50%;width:300vmax;height:300vmax;margin:-150vmax;background:repeating-conic-gradient(rgba(255,255,255,.16) 0 13deg,transparent 13deg 26deg);animation:spin 90s linear infinite;pointer-events:none}
 @keyframes spin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -54,8 +54,8 @@ rt{font-size:.5em;font-weight:800}
 .me .nx{font-size:12px;font-weight:700;opacity:.75}
 .nav{display:flex;gap:8px;margin-bottom:14px}.nav .btn{font-size:15px;padding:10px 4px;border-radius:16px;box-shadow:4px 4px 0 var(--navy)}
 .lab{margin:0 0 6px 4px;font-size:15px;color:#fff;-webkit-text-stroke:5px var(--navy);paint-order:stroke fill}
-.chips{display:flex;gap:6px;margin-bottom:14px}
-.chip{flex:1;padding:8px 0;border:4px solid var(--navy);border-radius:16px;background:#fff;font-size:17px;font-weight:900;box-shadow:3px 3px 0 var(--navy)}
+.chips{display:flex;gap:5px;margin-bottom:14px}
+.chip{flex:1;padding:8px 0;border:4px solid var(--navy);border-radius:16px;background:#fff;font-size:15px;font-weight:900;box-shadow:3px 3px 0 var(--navy)}
 .chip.on{color:#fff;transform:translate(2px,2px);box-shadow:1px 1px 0 var(--navy)}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .tile{position:relative;padding:10px 10px 8px;text-align:left;border-radius:20px;box-shadow:5px 5px 0 var(--navy);overflow:hidden}
@@ -74,9 +74,9 @@ rt{font-size:.5em;font-weight:800}
   <div class="nav"><button class="btn white" id="toBadge">🏅 バッジ</button><button class="btn white" id="toZukan">📖 ずかん</button><button class="btn white" id="toAcc">💾 きろく</button></div>
   <p class="lab">① レベルをえらぶ</p>
   <div class="chips" id="chips"></div>
-  <p class="lab">② ぶんやをえらんでスタート！</p>
+  <p class="lab" id="lab2">② ぶんやをえらんでスタート！</p>
   <div class="tiles" id="tiles"></div>
-  <div class="note">こたえは「公認野球規則 2026」（日本野球規則委員会）をもとにしています。少年野球の大会では、とくべつなルールがあることも。まよったら コーチにきいてみよう！</div>
+  <div class="note" id="note"></div>
 </section>
 
 <!-- ===== クイズ ===== -->
@@ -170,10 +170,6 @@ rt{font-size:.5em;font-weight:800}
 .acc p{margin:0 0 10px;font-size:14px;font-weight:700;line-height:1.7}
 .acc input{width:100%;margin-bottom:10px;padding:12px 14px;border:4px solid var(--navy);border-radius:16px;font-size:20px;font-weight:900;background:#f6f8fd}
 .code{display:block;margin:6px 0 10px;padding:10px;border-radius:14px;background:#eef2fb;border:3px dashed var(--navy);text-align:center;font-size:26px;font-weight:900;letter-spacing:2px;user-select:all}
-.parent{margin:2px 0 12px;padding:10px 12px;border-radius:12px;background:#f6f8fd;font-size:12px;font-weight:700;line-height:1.7;color:#33415f}
-.parent b{display:block;font-size:13px;margin-bottom:2px}
-.parent label{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:14px;font-weight:900;color:var(--navy)}
-.parent input{width:22px;height:22px;margin:0;flex:none}
 .msg{min-height:1.4em;margin-top:12px;font-size:14px;font-weight:800;color:var(--ng)}.msg.ok{color:#1ea446}
 </style>
 <section id="acc" class="screen">
@@ -190,24 +186,6 @@ rt{font-size:.5em;font-weight:800}
     <span class="code" id="aCode"></span>
     <button class="btn white" id="syncNow">いますぐ ほぞん</button>
     <div class="msg" id="mInfo"></div>
-  </div>
-  <div class="card acc" id="accTeam">
-    <h3>🤝 チームとつなぐ</h3>
-    <div id="teamOn">
-      <p><b id="tName"></b> とつながっているよ。<br>かんとく・コーチが、きみのクイズのすすみぐあいを見て おうえんしてくれるよ。</p>
-      <button class="btn white" id="unlink">つなぐのを やめる</button>
-    </div>
-    <form id="fTeam">
-      <p>チームから「選手コード」（8もじ）をもらったら、ここに いれてね。</p>
-      <input id="link" maxlength="9" placeholder="れい：ABCD2345" autocomplete="off" autocapitalize="characters">
-      <div class="parent">
-        <b>保護者の方へ</b>
-        チームとつなぐと、このクイズの記録（ニックネーム・経験値・分野ごとの正解の状況・遊んだ日）を、チームの監督・コーチが見られるようになります。本名やメールアドレスは送りません。つなぐのは、いつでもこの画面からやめられます。
-        <label><input type="checkbox" id="consent"> 保護者として内容を確認し、同意します</label>
-      </div>
-      <button class="btn">チームとつなぐ</button>
-    </form>
-    <div class="msg" id="mTeam"></div>
   </div>
   <div class="card acc" id="accLoad">
     <h3>🔑 ひきつぎコードをもっている</h3>
@@ -227,7 +205,7 @@ const RK=Object.keys(RUBY).sort((a,b)=>b.length-a.length);
 const RRE=new RegExp(RK.map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|'),'g');
 const rb=s=>s.replace(RRE,m=>`<ruby>${m}<rt>${RUBY[m]}</rt></ruby>`);
 LEVELS.forEach((L,li)=>{L.qs=L.raw.map((r,i)=>({id:L.pre+(i+1),lv:li,term:r[0],q:r[1],c:[r[2],r[3],r[4]],ex:r[5],rule:r[6],sc:r[7],cat:r[8]}))});
-const ALL=LEVELS.flatMap(L=>L.qs);
+const ALL=LEVELS.filter(L=>!L.adult).flatMap(L=>L.qs),UMP=LEVELS.filter(L=>L.adult).flatMap(L=>L.qs);
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 
 /* ---------- 図のパターン ---------- */
@@ -261,11 +239,26 @@ const SC={
  hitrun:{runners:{r1:[262,135],bat:'H'},steps:[{t:.2,k:'ball',from:'H',to:[262,135],d:.9,arc:0},{t:1.2,k:'say',text:'ランナーアウト',x:250,y:100},{t:1.5,k:'run',id:'bat',path:['H','B1'],d:1.2}]},
  wild2:{runners:{r1:'B1',bat:'H'},fielders:[[150,120]],steps:[{t:.2,k:'ball',from:'H',to:[150,120],d:.7,arc:0},{t:.3,k:'run',id:'r1',path:['B1','B2'],d:1.6},{t:.3,k:'run',id:'bat',path:['H','B1'],d:1.6},{t:1,k:'ball',from:[150,120],to:[410,185],d:.7,arc:10},{t:1.8,k:'say',text:'ボールが スタンドへ',y:230},{t:2.3,k:'run',id:'r1',path:['B2','B3'],d:1.1},{t:2.3,k:'run',id:'bat',path:['B1','B2'],d:1.1}]}
 };
-function scene(k){if(!k)return null;if(k.startsWith('r:')){const r={bat:'H'};k.slice(2).split('').forEach(b=>r['r'+b]='B'+b);return{runners:r}}return SC[k]||null}
+/* 審判（4人制）の図: uP=球審 u1/u2/u3=塁審 */
+const U0={uP:[200,289],u1:[340,150],u2:[200,46],u3:[60,150]},UIN={uP:[200,289],u1:[340,150],u2:[252,126],u3:[60,150]},UR3={uP:[200,289],u1:[340,150],u2:[158,58],u3:[60,150]};
+const UP={
+ pos0:{umps:U0},posR1:{umps:UIN,runners:{r1:'B1'}},posR3:{umps:UR3,runners:{r3:'B3'}},
+ '3go':{umps:U0,runners:{bat:'H'},steps:[{t:.2,k:'ball',from:'H',to:[34,52],d:1.5,arc:55},{t:.3,k:'run',id:'u3',path:[[60,150],[46,96]],d:1.1},{t:.5,k:'run',id:'bat',path:['H','B1',[262,120]],d:2.6},{t:.9,k:'run',id:'uP',path:[[200,289],[104,196]],d:1.6},{t:.9,k:'run',id:'u2',path:[[200,46],[200,98]],d:1.2},{t:2.6,k:'run',id:'u1',path:[[340,150],[226,272]],d:1.4},{t:1.6,k:'say',text:'三塁審が追う',x:110,y:36},{t:2.7,k:'say',text:'球審→三塁　一塁審→本塁',y:236}]},
+ '1go':{umps:U0,runners:{bat:'H'},steps:[{t:.2,k:'ball',from:'H',to:[366,52],d:1.5,arc:55},{t:.3,k:'run',id:'u1',path:[[340,150],[354,96]],d:1.1},{t:.5,k:'run',id:'bat',path:['H','B1',[262,120]],d:2.6},{t:.6,k:'run',id:'uP',path:[[200,289],[262,236]],d:1.3},{t:.9,k:'run',id:'u2',path:[[200,46],[200,98]],d:1.2},{t:1.6,k:'say',text:'一塁審が追う',x:290,y:36},{t:2.4,k:'say',text:'球審が一塁を見る',y:236}]},
+ '2go':{umps:U0,runners:{bat:'H'},steps:[{t:.2,k:'ball',from:'H',to:[200,6],d:1.5,arc:20},{t:.3,k:'run',id:'u2',path:[[200,46],[200,22]],d:.8},{t:.5,k:'run',id:'bat',path:['H','B1',[262,120]],d:2.6},{t:.7,k:'run',id:'u3',path:[[60,150],[178,104]],d:1.5},{t:.9,k:'run',id:'uP',path:[[200,289],[104,196]],d:1.6},{t:2.6,k:'run',id:'u1',path:[[340,150],[226,272]],d:1.4},{t:1.3,k:'say',text:'二塁審が追う',x:290,y:30},{t:2.7,k:'say',text:'三塁審→二塁　球審→三塁',y:236}]},
+ r1_3go:{umps:UIN,runners:{r1:'B1',bat:'H'},steps:[{t:.2,k:'ball',from:'H',to:[34,52],d:1.5,arc:55},{t:.3,k:'run',id:'u3',path:[[60,150],[46,96]],d:1.1},{t:.8,k:'run',id:'uP',path:[[200,289],[104,196]],d:1.6},{t:.6,k:'run',id:'u2',path:[[252,126],[236,112]],d:.8},{t:1.6,k:'say',text:'三塁審が追う',x:110,y:36},{t:2.5,k:'say',text:'球審→三塁　二塁審→一・二塁間',y:236}]},
+ r1_1go:{umps:UIN,runners:{r1:'B1',bat:'H'},steps:[{t:.2,k:'ball',from:'H',to:[366,52],d:1.5,arc:55},{t:.3,k:'run',id:'u1',path:[[340,150],[354,96]],d:1.1},{t:.6,k:'run',id:'u2',path:[[252,126],[262,146]],d:.8},{t:1.6,k:'say',text:'一塁審が追う',x:290,y:36},{t:2.3,k:'say',text:'二塁審が一・二塁を担当',y:236}]},
+ r2_3go:{umps:{uP:[200,289],u1:[340,150],u2:[150,124],u3:[60,150]},runners:{r2:'B2',bat:'H'},steps:[{t:.2,k:'ball',from:'H',to:[34,52],d:1.5,arc:55},{t:.3,k:'run',id:'u3',path:[[60,150],[46,96]],d:1.1},{t:.6,k:'run',id:'u2',path:[[150,124],[142,148]],d:.9},{t:.8,k:'run',id:'u1',path:[[340,150],[312,128]],d:1},{t:1.6,k:'say',text:'三塁審が追う',x:110,y:36},{t:2.3,k:'say',text:'二塁審→二・三塁間　球審は本塁',y:236}]},
+ r3_3go:{umps:UR3,runners:{r3:'B3',bat:'H'},steps:[{t:.2,k:'ball',from:'H',to:[34,52],d:1.5,arc:55},{t:.3,k:'run',id:'u3',path:[[60,150],[46,96]],d:1.1},{t:.6,k:'run',id:'u2',path:[[158,58],[142,124]],d:1.4},{t:.8,k:'run',id:'u1',path:[[340,150],[312,128]],d:1},{t:1.6,k:'say',text:'三塁審が追う',x:110,y:36},{t:2.3,k:'say',text:'球審がタッグアップを見る',y:236}]},
+ r3_1go:{umps:UR3,runners:{r3:'B3',bat:'H'},steps:[{t:.2,k:'ball',from:'H',to:[366,52],d:1.5,arc:55},{t:.3,k:'run',id:'u1',path:[[340,150],[354,96]],d:1.1},{t:.6,k:'run',id:'u2',path:[[158,58],[250,128]],d:1.4},{t:1.6,k:'say',text:'一塁審が追う',x:290,y:36},{t:2.3,k:'say',text:'三塁審がタッグアップを見る',y:236}]},
+ gro:{umps:U0,runners:{bat:'H'},fielders:[[150,120],[300,150]],steps:[{t:.2,k:'ball',from:'H',to:[150,120],d:.8,arc:0},{t:.3,k:'run',id:'bat',path:['H',[280,188]],d:1.4},{t:.4,k:'run',id:'uP',path:[[200,289],[262,236]],d:1.4},{t:1.1,k:'ball',from:[150,120],to:[298,160],d:.4,arc:0},{t:1.9,k:'say',text:'球審は45フィートライン付近まで',y:120}]}
+};
+function scene(k){if(!k)return null;if(k.startsWith('u:'))return UP[k.slice(2)]||null;if(k.startsWith('pose'))return{pose:k.split(':')[1],reveal:k[4]==='!'};if(k.startsWith('r:')){const r={bat:'H'};k.slice(2).split('').forEach(b=>r['r'+b]='B'+b);return{runners:r}}return SC[k]||null}
 
 /* ---------- 分野・階級・バッジの定義 ---------- */
 const $=id=>document.getElementById(id);
-const CAT={B:['⚾','バッター','#ff8787'],P:['🥎','ピッチャー','#74c0fc'],R:['🏃','ランナー','#8ce99a'],F:['🧤','守備','#ffc078'],I:['🚧','じゃま（妨害）','#d0bfff'],G:['🔢','得点・試合','#ffe066'],U:['🧑‍⚖️','審判・ことば','#96f2d7']};
+const CAT={B:['⚾','バッター','#ff8787'],P:['🥎','ピッチャー','#74c0fc'],R:['🏃','ランナー','#8ce99a'],F:['🧤','守備','#ffc078'],I:['🚧','じゃま（妨害）','#d0bfff'],G:['🔢','得点・試合','#ffe066'],U:['🧑‍⚖️','審判・ことば','#96f2d7'],S:['🙆','ジェスチャー','#ffd8a8'],K:['📍','立ち位置・基本','#c5f6fa'],M:['🔀','動き（4人制）','#d8f5a2']};
+const KCAT='BPRFIGU'.split(''),UCAT='SKM'.split(''),isU=()=>save.lv===3,rq=(Q,t)=>LEVELS[Q.lv].adult?t:rb(t);
 const RANKS=[[0,'たまひろい','🧺'],[100,'ベンチ入り','🪑'],[300,'レギュラー','🧢'],[700,'クリーンナップ','💪'],[1500,'キャプテン','🎖️'],[3000,'ルールはかせ','🎓']];
 const COMBO={3:[5,'ヒット！'],5:[10,'ホームラン！'],10:[30,'満塁ホームラン！']};
 const KAISEI=['a5','a18','a25','a47','a50'];
@@ -279,18 +272,19 @@ const BADGES=[
  {id:'perfect',e:'💯',n:'パーフェクト',h:'10問ぜんぶ正解',c:'#ffe066',t:x=>x.perfect},
  {id:'revenge',e:'🔥',n:'リベンジ',h:'まちがえた問題に正解',c:'#ffa8a8',t:x=>x.revenge},
  {id:'days3',e:'📅',n:'3日できた',h:'3日あそぶ',c:'#96f2d7',t:()=>save.days.length>=3},
- ...Object.keys(CAT).map(k=>({id:'cat'+k,e:CAT[k][0],n:CAT[k][1].replace(/（.*/,'')+'マスター',h:'この分野をぜんぶ正解',c:CAT[k][2],t:()=>allDone(ALL.filter(Q=>Q.cat===k))})),
+ ...KCAT.map(k=>({id:'cat'+k,e:CAT[k][0],n:CAT[k][1].replace(/（.*/,'')+'マスター',h:'この分野をぜんぶ正解',c:CAT[k][2],t:()=>allDone(ALL.filter(Q=>Q.cat===k))})),
  ...LEVELS.map((L,i)=>({id:'lv'+i,e:['🥉','🥈','🥇'][i],n:L.name+'マスター',h:L.name+'をぜんぶ正解',c:L.col,t:()=>allDone(L.qs)})),
  {id:'kaisei',e:'📜',n:'2026改正はかせ',h:'改正の5問をぜんぶ正解',c:'#d0bfff',t:()=>KAISEI.every(i=>save.terms[i])},
  {id:'z10',e:'📖',n:'ずかん10',h:'10問マスター',c:'#a5d8ff',t:()=>nDone()>=10},
  {id:'z50',e:'📚',n:'ずかん50',h:'50問マスター',c:'#b2f2bb',t:()=>nDone()>=50},
  {id:'z100',e:'🏆',n:'ずかん100',h:'100問マスター',c:'#ffec99',t:()=>nDone()>=100},
- {id:'king',e:'👑',n:'ルールの王さま',h:'ぜんぶの問題をマスター',c:'#ffd43b',t:()=>allDone(ALL)}
+ {id:'king',e:'👑',n:'ルールの王さま',h:'初級・中級・上級をぜんぶマスター',c:'#ffd43b',t:()=>allDone(ALL)},
+ {id:'ump',e:'🧑‍⚖️',n:'審判マスター',h:'審判モードをぜんぶ正解',c:'#ced4da',t:()=>allDone(UMP)}
 ];
 
 /* ---------- 保存（このブラウザ） ---------- */
 const KEY='ojiwise-qa-v1';
-let save={terms:{},best10:{},wrong:{},badges:{},days:[],rounds:0,xp:null,lv:'all',cloud:null,plan:'trial',team:null};
+let save={terms:{},best10:{},wrong:{},badges:{},days:[],rounds:0,xp:null,lv:'all',cloud:null,plan:'trial'};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.terms)Object.assign(save,s)}catch(e){}
 if(save.xp==null)save.xp=Object.keys(save.terms).length*10;   // 前の版の記録を引きつぐ
 const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}};
@@ -301,17 +295,13 @@ function newBadges(x){const got=[];BADGES.forEach(b=>{if(!save.badges[b.id]&&b.t
 /* ---------- クラウド保存（Supabase）。つながらなくても遊べる ---------- */
 const SB={url:'https://qgzerjxqdklithczbfyi.supabase.co',key:'sb_publishable_NgPnbveru-cptn8sKv___g_vsyF8Z_7'};
 async function rpc(fn,body){const r=await fetch(SB.url+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SB.key,Authorization:'Bearer '+SB.key,'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw new Error('http '+r.status);return r.json()}
-// sum：チームの監督・コーチの画面（TO-DA）に出す集計。問題の中身を知らなくても表示できる形にしておく
-function summary(){const d=qs=>[qs.filter(Q=>save.terms[Q.id]).length,qs.length],cat={};
-  ALL.forEach(Q=>{cat[Q.cat]=cat[Q.cat]||[];cat[Q.cat].push(Q)});Object.keys(cat).forEach(k=>cat[k]=d(cat[k]));const R=RANKS[rankOf(save.xp)];
-  return{v:1,rank:R[2]+' '+R[1],all:d(ALL),cat,weak:ALL.filter(Q=>save.wrong[Q.id]).length}}
-const cloudData=()=>({terms:save.terms,best10:save.best10,wrong:save.wrong,badges:save.badges,days:save.days.slice(-60),rounds:save.rounds,sum:summary()});
+const cloudData=()=>({terms:save.terms,best10:save.best10,wrong:save.wrong,badges:save.badges,days:save.days.slice(-60),rounds:save.rounds});
 async function push(){if(!save.cloud)return false;try{const r=await rpc('ojiwise_save',{p_code:save.cloud.code,p_nick:save.cloud.nick,p_xp:save.xp,p_data:cloudData()});if(r&&r.plan){save.plan=r.plan;persist()}return true}catch(e){return false}}
 function merge(r){const d=r.data||{};Object.assign(save.terms,d.terms||{});
   Object.keys(d.best10||{}).forEach(k=>{save.best10[k]=Math.max(save.best10[k]||0,d.best10[k])});
   Object.keys(d.wrong||{}).forEach(k=>{if(!save.terms[k])save.wrong[k]=1});
   Object.keys(d.badges||{}).forEach(k=>{save.badges[k]=Math.min(save.badges[k]||Infinity,d.badges[k])});
-  save.days=[...new Set(save.days.concat(d.days||[]))].sort();save.rounds=Math.max(save.rounds,d.rounds||0);save.xp=Math.max(save.xp,r.xp||0);if(r.plan)save.plan=r.plan;save.team=r.team||null;persist()}
+  save.days=[...new Set(save.days.concat(d.days||[]))].sort();save.rounds=Math.max(save.rounds,d.rounds||0);save.xp=Math.max(save.xp,r.xp||0);if(r.plan)save.plan=r.plan;persist()}
 async function pull(){if(!save.cloud)return;try{const r=await rpc('ojiwise_load',{p_code:save.cloud.code});if(r){merge(r);if($('home').classList.contains('on'))home()}}catch(e){}}
 const newCode=()=>{const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',v=new Uint8Array(10);crypto.getRandomValues(v);return Array.from(v,x=>A[x%32]).join('')};
 const fmtCode=c=>c.slice(0,5)+'-'+c.slice(5);
@@ -320,22 +310,25 @@ const fmtCode=c=>c.slice(0,5)+'-'+c.slice(5);
 let ac;function beep(fs){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();fs.forEach(([f,t,d])=>{const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f;o.connect(g);g.connect(ac.destination);const s=ac.currentTime+t;g.gain.setValueAtTime(.18,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.start(s);o.stop(s+d)})}catch(e){}}
 
 /* ---------- 画面 ---------- */
+const src=Q=>Q.rule.startsWith('出典')?Q.rule:BOOK+Q.rule;
 function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));window.scrollTo(0,0)}
 function react(el,cls){el.classList.remove('jump','wob');void el.offsetWidth;el.classList.add(cls)}
 function toast(t){const el=$('toast');el.textContent=t;el.classList.remove('on');void el.offsetWidth;el.classList.add('on')}
 const pool=()=>save.lv==='all'?ALL:LEVELS[save.lv].qs;
+const NOTE_KID='こたえは「公認野球規則 2026」（日本野球規則委員会）をもとにしています。少年野球の大会では、とくべつなルールがあることも。まよったら コーチにきいてみよう！',NOTE_UMP='【審判モード・おとな用】NPB「審判員の基礎のキソ」、日本高野連の審判ジェスチャー資料、審判メカニクスハンドブック第5版にもとづく4人制資料をもとに作成しています。動きやジェスチャーは連盟・大会によって異なることがあります。所属連盟の指導を優先してください。';
 
 function home(){document.body.className='lv'+save.lv;cancel();
   const r=rankOf(save.xp),nx=RANKS[r+1],lo=RANKS[r][0];
   $('rk').innerHTML=`${RANKS[r][2]} ${RANKS[r][1]}<small>${save.cloud?save.cloud.nick+' さん':''}</small>`;
   $('xpbar').style.width=(nx?(save.xp-lo)/(nx[0]-lo)*100:100)+'%';
   $('nx').textContent=nx?`けいけんち ${save.xp}　つぎの「${nx[1]}」まで あと ${nx[0]-save.xp}`:`けいけんち ${save.xp}　さいこうランク！`;
+  $('note').textContent=isU()?NOTE_UMP:NOTE_KID;$('lab2').textContent=isU()?'② 分野をえらんでスタート（おとな用）':'② ぶんやをえらんでスタート！';
   $('chips').innerHTML=[['all','ぜんぶ','#1b2a4a']].concat(LEVELS.map((L,i)=>[i,L.name,L.col])).map(([v,n,c])=>`<button class="chip${String(save.lv)===String(v)?' on':''}" data-v="${v}" style="${String(save.lv)===String(v)?'background:'+c:''}">${n}</button>`).join('');
   const P=pool(),m=P.filter(Q=>save.terms[Q.id]).length,weak=P.filter(Q=>save.wrong[Q.id]).length;
-  const tile=(k,e,n,qs,cls,col)=>{const d=qs.filter(Q=>save.terms[Q.id]).length;return `<button class="card tile ${cls||''}" data-k="${k}" ${qs.length?'':'disabled'} style="${col?'background:'+col:''}"><span class="e">${e}</span><span class="n">${rb(n)}</span><span class="c">マスター ${d}/${qs.length}</span><span class="bar"><i style="width:${qs.length?d/qs.length*100:0}%;background:var(--navy)"></i></span></button>`};
-  $('tiles').innerHTML=tile('mix','🎲','ぜんぶミックス',P,'wide')
-    +Object.keys(CAT).map(k=>tile(k,CAT[k][0],CAT[k][1],P.filter(Q=>Q.cat===k),'',CAT[k][2])).join('')
-    +`<button class="card tile" data-k="weak" ${weak?'':'disabled'}><span class="e">🔁</span><span class="n">にがて復習</span><span class="c">${weak?weak+'問 のこっているよ':'いまは ないよ'}</span></button>`;
+  const tile=(k,e,n,qs,cls,col)=>{const d=qs.filter(Q=>save.terms[Q.id]).length;return `<button class="card tile ${cls||''}" data-k="${k}" ${qs.length?'':'disabled'} style="${col?'background:'+col:''}"><span class="e">${e}</span><span class="n">${isU()?n:rb(n)}</span><span class="c">マスター ${d}/${qs.length}</span><span class="bar"><i style="width:${qs.length?d/qs.length*100:0}%;background:var(--navy)"></i></span></button>`};
+  $('tiles').innerHTML=tile('mix','🎲',isU()?'審判ミックス':'ぜんぶミックス',P,'wide')
+    +(isU()?UCAT:KCAT).map(k=>tile(k,CAT[k][0],CAT[k][1],P.filter(Q=>Q.cat===k),'',CAT[k][2])).join('')
+    +`<button class="card tile" data-k="weak" ${weak?'':'disabled'}><span class="e">🔁</span><span class="n">${isU()?'苦手の復習':rb('にがて復習')}</span><span class="c">${weak?weak+'問 のこっているよ':'いまは ないよ'}</span></button>`;
   show('home')}
 $('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;save.lv=b.dataset.v==='all'?'all':+b.dataset.v;persist();home()});
 $('tiles').addEventListener('click',e=>{const b=e.target.closest('.tile');if(b&&!b.disabled)start(b.dataset.k)});
@@ -348,8 +341,8 @@ function start(k){const base=pool().filter(Q=>k==='mix'?true:k==='weak'?save.wro
 function ask(){const Q=st.qs[st.idx],L=LEVELS[Q.lv];st.done=false;st.sc=scene(Q.sc);
   document.body.className='lv'+Q.lv;$('lvp').textContent=L.name+'・'+CAT[Q.cat][1].replace(/（.*/,'');
   $('dots').innerHTML=st.qs.map((_,i)=>`<i class="${i<st.idx?(st.res[i]?'ok':'ng'):i===st.idx?'now':''}"></i>`).join('');
-  $('q').innerHTML=`<b>Q${st.idx+1}</b>`+rb(Q.q);
-  $('choices').innerHTML=shuffle([0,1,2]).map((k,j)=>`<button class="btn ch" data-k="${k}"><em>${'ABC'[j]}</em><span>${rb(Q.c[k])}</span></button>`).join('');
+  $('q').innerHTML=`<b>Q${st.idx+1}</b>`+rq(Q,Q.q);
+  $('choices').innerHTML=shuffle([0,1,2]).map((k,j)=>`<button class="btn ch" data-k="${k}"><em>${'ABC'[j]}</em><span>${rq(Q,Q.c[k])}</span></button>`).join('');
   $('fb').classList.remove('on');$('fieldCard').style.display=st.sc?'':'none';if(st.sc)draw(st.sc);window.scrollTo(0,0)}
 $('choices').addEventListener('click',e=>{const b=e.target.closest('.ch');if(!b||st.done)return;st.done=true;
   const Q=st.qs[st.idx],k=+b.dataset.k,ok=k===0;st.res[st.idx]=ok;let gain=0;
@@ -362,9 +355,9 @@ $('choices').addEventListener('click',e=>{const b=e.target.closest('.ch');if(!b|
   persist();
   const good=['ナイス！せいかい！','そのとおり！','やるね〜！せいかい！'],bad=['おしい！','ドンマイ！'];
   $('fbh').className=ok?'ok':'ng';$('fbh').innerHTML=(ok?'◯ '+good[st.idx%3]+`<span>+${gain}</span>`:'✕ '+bad[st.idx%2]);
-  $('fbp').innerHTML=(ok?'':'こたえは「'+rb(Q.c[0])+'」。<br>')+rb(Q.ex);
-  $('fbr').textContent='📘 '+BOOK+Q.rule;$('next').textContent=st.idx===st.qs.length-1?'けっかへ →':'つぎへ →';
-  const anim=st.sc&&st.sc.steps;$('replay').style.display=anim?'':'none';
+  $('fbp').innerHTML=(ok?'':'こたえは「'+rq(Q,Q.c[0])+'」。<br>')+rq(Q,Q.ex);
+  $('fbr').textContent='📘 '+src(Q);$('next').textContent=st.idx===st.qs.length-1?'けっかへ →':'つぎへ →';
+  const anim=st.sc&&(st.sc.steps||st.sc.reveal);$('replay').style.display=anim?'':'none';
   $('fb').classList.add('on');if(anim)play(st.sc);
   setTimeout(()=>$('fb').scrollIntoView({behavior:'smooth',block:'nearest'}),350)});
 $('replay').onclick=()=>{play(st.sc);$('fld').scrollIntoView({behavior:'smooth',block:'center'})};
@@ -384,15 +377,14 @@ $('again').onclick=()=>start(st.k);$('rhome').onclick=home;$('back').onclick=hom
 document.querySelectorAll('.bk').forEach(b=>b.onclick=home);
 
 $('toZukan').onclick=()=>{$('zlist').innerHTML=LEVELS.map(L=>{const m=L.qs.filter(Q=>save.terms[Q.id]);
-  return `<h3 class="zl out">${L.name} ${m.length}/${L.qs.length}</h3>`+m.map(Q=>`<div class="card z"><h4><span style="background:${L.col}">${CAT[Q.cat][0]} ${L.name}</span>${rb(Q.term)}</h4><p>${rb(Q.ex)}</p><small>📘 ${BOOK}${Q.rule}</small></div>`).join('')
+  return `<h3 class="zl out">${L.name} ${m.length}/${L.qs.length}</h3>`+m.map(Q=>`<div class="card z"><h4><span style="background:${L.col}">${CAT[Q.cat][0]} ${L.name}</span>${rq(Q,Q.term)}</h4><p>${rq(Q,Q.ex)}</p><small>📘 ${src(Q)}</small></div>`).join('')
   +(m.length<L.qs.length?`<div class="card z lock"><h4>？？？ × ${L.qs.length-m.length}</h4><p>クイズに せいかいすると ひらくよ</p></div>`:'')}).join('');show('zukan')};
 $('toBadge').onclick=()=>{$('bcount').textContent=`${Object.keys(save.badges).length}/${BADGES.length}`;
   $('blist').innerHTML=BADGES.map(b=>{const on=save.badges[b.id];return `<div class="card bd${on?'':' lock'}"><div class="m" style="background:${b.c}"><img alt="" src="${CHAR}"></div><span class="e">${b.e}</span><b>${on?rb(b.n):'？？？'}</b><small>${rb(b.h)}</small></div>`}).join('');show('badge')};
 
 /* ---------- きろくのほぞん ---------- */
-function teamView(){const on=!!save.team;$('accTeam').style.display=save.cloud?'':'none';$('teamOn').style.display=on?'':'none';$('fTeam').style.display=on?'none':'';if(on)$('tName').textContent=save.team;$('consent').checked=false}
-function accView(){const c=save.cloud;$('accNew').style.display=c?'none':'';$('accInfo').style.display=c?'':'none';teamView();
-  if(c){$('aNick').textContent=c.nick;$('aCode').textContent=fmtCode(c.code)}['mNew','mInfo','mLoad','mTeam'].forEach(i=>{$(i).textContent='';$(i).className='msg'})}
+function accView(){const c=save.cloud;$('accNew').style.display=c?'none':'';$('accInfo').style.display=c?'':'none';
+  if(c){$('aNick').textContent=c.nick;$('aCode').textContent=fmtCode(c.code)}['mNew','mInfo','mLoad'].forEach(i=>{$(i).textContent='';$(i).className='msg'})}
 $('toAcc').onclick=()=>{accView();show('acc')};
 const say=(id,t,ok)=>{$(id).textContent=t;$(id).className='msg'+(ok?' ok':'')};
 $('fNew').addEventListener('submit',async e=>{e.preventDefault();const nick=$('nick').value.trim();
@@ -407,25 +399,28 @@ $('fLoad').addEventListener('submit',async e=>{e.preventDefault();const code=$('
     save.cloud={code,nick:r.nick};merge(r);newBadges();persist();push();accView();say('mInfo','つづきから あそべるよ！',1)}
   catch(err){say('mLoad','つながらなかったよ。インターネットを たしかめてね')}});
 
-$('fTeam').addEventListener('submit',async e=>{e.preventDefault();const link=$('link').value.toUpperCase().replace(/[^A-Z0-9]/g,'');
-  if(!/^[A-HJ-NP-Z2-9]{8}$/.test(link))return say('mTeam','選手コードは 8もじ だよ。もういちど たしかめてね');
-  if(!$('consent').checked)return say('mTeam','おうちの人に よんでもらって、チェックを いれてね');
-  say('mTeam','つないでいるよ…',1);
-  try{await push();const r=await rpc('ojiwise_link',{p_code:save.cloud.code,p_link:link,p_consent:true});
-    if(!r||!r.ok)return say('mTeam',r&&r.reason==='no_record'?'さきに「いますぐ ほぞん」を おしてから ためしてね':'その選手コードは みつからなかったよ。チームに たしかめてね');
-    save.team=r.team;persist();$('link').value='';teamView();say('mTeam',r.team+' と つながったよ！',1)}
-  catch(err){say('mTeam','つながらなかったよ。インターネットを たしかめてね')}});
-$('unlink').onclick=async()=>{say('mTeam','やめているよ…',1);
-  try{await rpc('ojiwise_unlink',{p_code:save.cloud.code});save.team=null;persist();teamView();say('mTeam','チームと つなぐのを やめたよ',1)}
-  catch(err){say('mTeam','つながらなかったよ。インターネットを たしかめてね')}};
-
 /* ---------- グラウンド図 ---------- */
 const NS='http://www.w3.org/2000/svg',fld=$('fld');
 const pt=p=>typeof p==='string'?P[p]:p;
 const face='<circle cx="-4" cy="-2" r="1.8" fill="#1b2a4a"/><circle cx="4" cy="-2" r="1.8" fill="#1b2a4a"/><path d="M-4 4q4 4 8 0" fill="none" stroke="#1b2a4a" stroke-width="1.6" stroke-linecap="round"/>';
 let cur=null,raf=0;
 function cancel(){cancelAnimationFrame(raf);raf=0}
-function draw(sc){cancel();cur=sc;const L=sc.lamps||{},hide=sc.hide||[];
+const POSES={stand:[[172,150],[168,192],[228,150],[232,192]],out:[[150,114],[150,70],[228,150],[232,192]],safe:[[155,112],[104,112],[245,112],[296,112]],
+ time:[[160,86],[124,44],[240,86],[276,44]],play:[[166,128],[128,146],[228,150],[232,192]],drop:[[176,150],[188,204],[228,150],[232,192]],
+ juggle:[[166,146],[148,118],[234,146],[252,118]],onbase:[[172,150],[168,192],[238,146],[274,190]],pull:[[172,140],[196,146],[228,140],[206,146]],
+ sweep:[[162,128],[118,144],[214,134],[160,154]],point:[[160,122],[116,104],[228,150],[232,192]],k3:[[155,114],[104,114],[228,150],[232,192]]};
+const POSE_NOTE={out:'右手は拳',time:'両腕を上げる',safe:'水平に開く',play:'人差し指で投手を指す',drop:'人差し指で真下を指す',juggle:'手の平を上に、上下',onbase:'左手でベースを指す',pull:'右手を左手で包んで引く',sweep:'両腕を横に振る',point:'バットを指差す',k3:'右手を水平に',stand:''};
+function drawPose(name,showNote){const p=POSES[name]||POSES.stand,L='stroke="#1b2a4a" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" fill="none"';
+  let h=`<rect width="400" height="300" fill="#e7f5ff"/><rect y="262" width="400" height="38" fill="#62c96e"/>
+  <text x="14" y="26" font-size="13" font-weight="800" fill="#1b2a4a">正面から見た図</text>
+  <path d="M184 196L176 262M216 196L224 262" ${L}/><path d="M200 108L200 196" ${L} stroke-width="40"/>
+  <path d="M184 112L${p[0][0]} ${p[0][1]}L${p[1][0]} ${p[1][1]}" ${L}/><path d="M216 112L${p[2][0]} ${p[2][1]}L${p[3][0]} ${p[3][1]}" ${L}/>
+  <circle cx="${p[1][0]}" cy="${p[1][1]}" r="11" fill="#f1d9c7" stroke="#1b2a4a" stroke-width="4"/><circle cx="${p[3][0]}" cy="${p[3][1]}" r="11" fill="#f1d9c7" stroke="#1b2a4a" stroke-width="4"/>
+  <circle cx="200" cy="72" r="26" fill="#f1d9c7" stroke="#1b2a4a" stroke-width="5"/><path d="M174 66a26 26 0 0 1 52 0z" fill="#1b2a4a"/><rect x="170" y="62" width="60" height="7" rx="3" fill="#1b2a4a"/>
+  <text x="${Math.min(p[1][0],150)-8}" y="${p[1][1]>150?p[1][1]+34:p[1][1]-20}" text-anchor="middle" font-size="14" font-weight="900" fill="#e8590c">右手</text>`;
+  if(showNote&&POSE_NOTE[name])h+=`<text x="200" y="288" text-anchor="middle" font-size="17" font-weight="900" fill="#fff" stroke="#1b2a4a" stroke-width="5" paint-order="stroke">${POSE_NOTE[name]}</text>`;
+  fld.innerHTML=h}
+function draw(sc){cancel();cur=sc;if(sc.pose)return drawPose(sc.reveal?'stand':sc.pose,false);const L=sc.lamps||{},hide=sc.hide||[];
   let h=`<rect width="400" height="300" fill="#62c96e"/><path d="M200 262L-40 40A330 330 0 0 1 440 40Z" fill="#7bd980"/>
   <polygon points="200,262 300,170 200,78 100,170" fill="#e8ad68" stroke="#fff" stroke-width="4"/><ellipse cx="200" cy="172" rx="16" ry="11" fill="#cd9150"/>`;
   [['B1'],['B2'],['B3']].forEach(([b])=>{const[x,y]=P[b];h+=`<rect x="${x-9}" y="${y-9}" width="18" height="18" transform="rotate(45 ${x} ${y})" fill="#fff" stroke="#1b2a4a" stroke-width="2.5"/>`});
@@ -435,13 +430,14 @@ function draw(sc){cancel();cur=sc;const L=sc.lamps||{},hide=sc.hide||[];
     for(let i=0;i<c;i++)h+=`<circle cx="${50+i*22}" cy="${ly+14}" r="8" fill="#46557a"/>`;h+='</g>';ly+=33});
   (sc.fielders||[]).forEach((p,i)=>{h+=`<g id="f${i}" transform="translate(${p[0]},${p[1]})" ${hide.includes('f'+i)?'opacity="0"':''}><circle r="12" fill="#5096ff" stroke="#1b2a4a" stroke-width="3"/>${face}</g>`});
   Object.entries(sc.runners||{}).forEach(([id,p])=>{const[x,y]=pt(p);h+=`<g id="${id}" transform="translate(${x},${y})"><circle r="13" fill="#ff6363" stroke="#1b2a4a" stroke-width="3"/>${face}</g>`});
+  Object.entries(sc.umps||{}).forEach(([id,p])=>{h+=`<g id="${id}" transform="translate(${p[0]},${p[1]})"><circle r="13" fill="#1b2a4a" stroke="#fff" stroke-width="3"/><text y="5" text-anchor="middle" font-size="13" font-weight="900" fill="#fff">${{uP:'球',u1:'1',u2:'2',u3:'3'}[id]}</text></g>`});
   h+=`<g id="ball" opacity="0"><circle r="7" fill="#fff" stroke="#1b2a4a" stroke-width="2.5"/><path d="M-3-5q3 5 0 10" fill="none" stroke="#e6323c" stroke-width="1.3"/></g><g id="says"></g>`;
   fld.innerHTML=h;Object.entries(L).forEach(([g,n])=>lamp(g,n))}
 function lamp(g,n){const el=fld.querySelector('#lamp'+g);if(!el)return;const col={B:'#5ae66e',S:'#ffdd33',O:'#ff5a5a'}[g];el.querySelectorAll('circle').forEach((c,i)=>c.setAttribute('fill',i<n?col:'#46557a'))}
 const ease=x=>x*x*(3-2*x);
 function along(path,p){const ps=path.map(pt);let tot=0,seg=[];for(let i=1;i<ps.length;i++){const d=Math.hypot(ps[i][0]-ps[i-1][0],ps[i][1]-ps[i-1][1]);seg.push(d);tot+=d}
   let r=p*tot;for(let i=0;i<seg.length;i++){if(r<=seg[i]||i===seg.length-1){const q=seg[i]?Math.min(1,r/seg[i]):1;return[ps[i][0]+(ps[i+1][0]-ps[i][0])*q,ps[i][1]+(ps[i+1][1]-ps[i][1])*q]}r-=seg[i]}return ps[0]}
-function play(sc){draw(sc);const steps=sc.steps||[],end=Math.max(...steps.map(s=>s.t+(s.d||0)))+.3;
+function play(sc){if(sc.pose)return drawPose(sc.pose,true);draw(sc);const steps=sc.steps||[],end=Math.max(...steps.map(s=>s.t+(s.d||0)))+.3;
   const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches,t0=performance.now(),said=new Set(),says=fld.querySelector('#says'),ball=fld.querySelector('#ball');
   function frame(now){const T=reduce?end:(now-t0)/1000;
     steps.forEach((s,i)=>{if(T<s.t)return;const p=s.d?Math.min(1,(T-s.t)/s.d):1;

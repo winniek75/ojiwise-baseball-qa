@@ -209,6 +209,9 @@ LEVELS = [
  dict(name='中級', kana='ちゅうきゅう', sub='レギュラーさん', col='#ff9500', pre='m', raw=M),
  dict(name='上級', kana='じょうきゅう', sub='キャプテンさん', col='#ff456e', pre='a', raw=A),
 ]
+from u_data import U
+UMP = dict(name='審判', kana='しんぱん', sub='おとな用', col='#495057', pre='u', raw=U, adult=True)
+
 tally = collections.Counter()
 for L in LEVELS:
     assert len(L['raw']) == 50 and len(CATS[L['pre']]) == 50, (L['name'], len(L['raw']))
@@ -233,4 +236,4 @@ if left:
 print('leftover kanji:', len(left))
 open('/home/claude/ojiwise/app/questions.js', 'w', encoding='utf-8').write(
     '// おじワイズの野球なるほどQ&A 問題データ（gen.py から生成）\n// 各問題: [用語, 問題, 正解, 不正解1, 不正解2, 解説, 条文, 図, 分野]\n'
-    'const RUBY=' + json.dumps(RUBY, ensure_ascii=False) + ';\nconst LEVELS=' + json.dumps(LEVELS, ensure_ascii=False, indent=0) + ';\n')
+    'const RUBY=' + json.dumps(RUBY, ensure_ascii=False) + ';\nconst LEVELS=' + json.dumps(LEVELS + [UMP], ensure_ascii=False, indent=0) + ';\n')
