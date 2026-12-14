@@ -149,6 +149,7 @@ rt{font-size:.5em;font-weight:800}
 </style>
 <section id="zukan" class="screen">
   <div class="top"><button class="ic bk" aria-label="ホームへ">←</button><span class="zh out">ルールずかん</span></div>
+  <p class="znote">※ 条文の番号は参考です。正式なルールは、公認野球規則と所属する連盟の指導にしたがってください。</p>
   <div id="zlist"></div>
 </section>
 
@@ -179,6 +180,7 @@ rt{font-size:.5em;font-weight:800}
 .parent b{display:block;font-size:13px;margin-bottom:2px}
 .parent label{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:14px;font-weight:900;color:var(--navy)}
 .parent input{width:22px;height:22px;margin:0;flex:none}
+.parent a{color:var(--navy)}.znote{font-size:12px;font-weight:700;color:#1b2a4a;background:#fff;border-radius:10px;padding:8px 12px;margin:4px 0 12px;line-height:1.6}
 .msg{min-height:1.4em;margin-top:12px;font-size:14px;font-weight:800;color:var(--ng)}.msg.ok{color:#1ea446}
 </style>
 <section id="acc" class="screen">
@@ -207,7 +209,7 @@ rt{font-size:.5em;font-weight:800}
       <input id="link" maxlength="9" placeholder="れい：ABCD2345" autocomplete="off" autocapitalize="characters">
       <div class="parent">
         <b>保護者の方へ</b>
-        チームとつなぐと、このクイズの記録（ニックネーム・経験値・分野ごとの正解の状況・遊んだ日）を、チームの監督・コーチが見られるようになります。本名やメールアドレスは送りません。つなぐのは、いつでもこの画面からやめられます。
+        チームとつなぐと、このクイズの記録（ニックネーム・経験値・分野ごとの正解の状況・遊んだ日）を、チームの監督・コーチが見られるようになります。本名やメールアドレスは送りません。つなぐのは、いつでもこの画面からやめられます。くわしくは<a href="https://to-da-blond.vercel.app/privacy.html" target="_blank" rel="noopener">プライバシーポリシー</a>・<a href="https://to-da-blond.vercel.app/terms.html" target="_blank" rel="noopener">利用規約</a>をご覧ください。
         <label><input type="checkbox" id="consent"> 保護者として内容を確認し、同意します</label>
       </div>
       <button class="btn">チームとつなぐ</button>
@@ -343,7 +345,7 @@ const fmtCode=c=>c.slice(0,5)+'-'+c.slice(5);
 let ac;function beep(fs){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();fs.forEach(([f,t,d])=>{const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f;o.connect(g);g.connect(ac.destination);const s=ac.currentTime+t;g.gain.setValueAtTime(.18,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.start(s);o.stop(s+d)})}catch(e){}}
 
 /* ---------- 画面 ---------- */
-const src=Q=>Q.rule.startsWith('出典')?Q.rule:BOOK+Q.rule;
+const src=Q=>Q.rule.startsWith('出典')?Q.rule:'参考：'+BOOK+Q.rule;
 function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));window.scrollTo(0,0)}
 function react(el,cls){el.classList.remove('jump','wob');void el.offsetWidth;el.classList.add(cls)}
 function toast(t){const el=$('toast');el.textContent=t;el.classList.remove('on');void el.offsetWidth;el.classList.add('on')}
