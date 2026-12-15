@@ -387,7 +387,9 @@ function home(){document.body.className='lv'+save.lv;cancel();
   $('chips').innerHTML=[['all','ぜんぶ','#1b2a4a']].concat(LEVELS.map((L,i)=>[i,L.name,L.col])).map(([v,n,c])=>`<button class="chip${String(save.lv)===String(v)?' on':''}" data-v="${v}" style="${String(save.lv)===String(v)?'background:'+c:''}">${n}</button>`).join('');
   $('rbrow').style.display=isU()?'none':'';$('rbrow').innerHTML=`<button class="rbt${RB_ON?' on':''}" id="rbt" aria-pressed="${RB_ON}">ふりがな：${RB_ON?'あり ✓':'なし'}</button>`;
   const P=pool(),m=P.filter(Q=>save.terms[Q.id]).length,weak=P.filter(Q=>save.wrong[Q.id]).length;
-  const tile=(k,e,n,qs,cls,col)=>{const d=qs.filter(Q=>save.terms[Q.id]).length;return `<button class="card tile ${cls||''}" data-k="${k}" ${qs.length?'':'disabled'} style="${col?'background:'+col:''}"><span class="e">${e}</span><span class="n">${isU()?n:rb(n)}</span><span class="c">マスター ${d}/${qs.length}</span><span class="bar"><i style="width:${qs.length?d/qs.length*100:0}%;background:var(--navy)"></i></span></button>`};
+  const lockMsg=k=>{if(k==='mix'||k==='weak')return '';const full=(save.lv==='all'?ALL:LEVELS[save.lv].qs).filter(Q=>Q.cat===k);if(!full.length)return '';
+    if(save.lv==='all')return 'ステージを すすめると ひらくよ';return 'ステージ'+Math.min(...full.map(Q=>Q.st))+'で ひらくよ'};
+  const tile=(k,e,n,qs,cls,col)=>{const d=qs.filter(Q=>save.terms[Q.id]).length,lk=!qs.length&&lockMsg(k);return `<button class="card tile ${cls||''}" data-k="${k}" ${qs.length?'':'disabled'} style="${col?'background:'+col:''}"><span class="e">${lk?'🔒':e}</span><span class="n">${isU()?n:rb(n)}</span><span class="c">${lk?(isU()?lk:rb(lk)):`マスター ${d}/${qs.length}`}</span><span class="bar"><i style="width:${qs.length?d/qs.length*100:0}%;background:var(--navy)"></i></span></button>`};
   $('tiles').innerHTML=tile('mix','🎲',isU()?'審判ミックス':'ぜんぶミックス',P,'wide')
     +(isU()?UCAT:KCAT).map(k=>tile(k,CAT[k][0],CAT[k][1],P.filter(Q=>Q.cat===k),'',CAT[k][2])).join('')
     +`<button class="card tile" data-k="weak" ${weak?'':'disabled'}><span class="e">🔁</span><span class="n">${isU()?'苦手の復習':rb('にがて復習')}</span><span class="c">${weak?weak+'問 のこっているよ':'いまは ないよ'}</span></button>`;
