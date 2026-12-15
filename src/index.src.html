@@ -69,6 +69,20 @@ rt{font-size:.5em;font-weight:800}
 .tile .e{font-size:26px;line-height:1}.tile .n{display:block;margin-top:2px;font-size:18px;font-weight:900;line-height:1.5}
 .tile .c{font-size:12px;font-weight:800;opacity:.7}
 .tile .bar{height:8px;margin:3px 0 0}
+.lvcs{display:grid;gap:8px;margin-bottom:14px}
+.lvc{display:flex;align-items:center;gap:10px;padding:10px 12px;text-align:left;border-radius:18px;box-shadow:4px 4px 0 var(--navy);background:#fff}
+.lvc:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--navy)}
+.lvc b{flex:none;padding:2px 12px;border-radius:99px;color:#fff;border:3px solid var(--navy);font-size:16px}
+.lvc .bar{flex:1;margin:0}.lvc small{font-size:12px;opacity:.8;white-space:nowrap}
+.stgs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.stg{position:relative;padding:8px 8px 6px;text-align:left;border-radius:16px;background:#fff;box-shadow:4px 4px 0 var(--navy);min-height:86px}
+.stg:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--navy)}
+.stg .no{display:inline-block;width:26px;height:26px;border-radius:50%;background:var(--lv);color:#fff;text-align:center;line-height:26px;font-size:14px;margin-right:4px}
+.stg .nm{font-size:14px;line-height:1.8;font-weight:900}
+.stg .stars{display:block;color:#f5b800;font-size:17px;letter-spacing:1px;line-height:1.2}
+.stg .c{font-size:11px;font-weight:800;opacity:.7}
+.stg.lock{background:#dfe4ee;opacity:.75;cursor:default;box-shadow:2px 2px 0 var(--navy)}
+.stg.nx{background:#fff6c7}
 .note{margin-top:18px;padding:10px 12px;border-radius:14px;background:rgba(27,42,74,.82);color:#fff;font-size:12px;font-weight:700;line-height:1.6}
 </style>
 <section id="home" class="screen on">
@@ -79,6 +93,7 @@ rt{font-size:.5em;font-weight:800}
   <p class="lab">① レベルをえらぶ</p>
   <div class="chips" id="chips"></div>
   <div class="rbrow" id="rbrow"></div>
+  <div id="stagebox"></div>
   <p class="lab" id="lab2">② ぶんやをえらんでスタート！</p>
   <div class="tiles" id="tiles"></div>
   <div class="note" id="note"></div>
@@ -136,7 +151,7 @@ rt{font-size:.5em;font-weight:800}
   <div class="card res"><img class="char" id="rchar" alt="" src="__CHAR__">
     <div class="stars" id="rstars"></div><div class="sc"><span id="rsc"></span><small id="rof"></small></div><p id="rmsg"></p>
     <div class="xp" id="rxp"></div><div id="rup"></div>
-    <button class="btn" id="again">もういちど ちょうせん</button><button class="btn white" id="rhome">ホームへ</button></div>
+    <button class="btn" id="nstage" style="display:none">つぎのステージへ →</button><button class="btn" id="again">もういちど ちょうせん</button><button class="btn white" id="rhome">ホームへ</button></div>
 </section>
 
 <!-- ===== ずかん ===== -->
@@ -234,7 +249,7 @@ const RK=Object.keys(RUBY).sort((a,b)=>b.length-a.length);
 const RRE=new RegExp(RK.map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|'),'g');
 let RB_ON=true;   // ふりがなの ある/なし（子ども用のみ。おとな用は もとから なし）
 const rb=s=>!RB_ON?s:s.replace(RRE,m=>`<ruby>${m}<rt>${RUBY[m]}</rt></ruby>`);
-LEVELS.forEach((L,li)=>{L.qs=L.raw.map((r,i)=>({id:L.pre+(i+1),lv:li,term:r[0],q:r[1],c:[r[2],r[3],r[4]],ex:r[5],rule:r[6],sc:r[7],cat:r[8]}))});
+LEVELS.forEach((L,li)=>{L.qs=L.raw.map((r,i)=>({id:L.pre+(i+1),lv:li,term:r[0],q:r[1],c:[r[2],r[3],r[4]],ex:r[5],rule:r[6],sc:r[7],cat:r[8],st:r[9]||1}))});
 const ALL=LEVELS.filter(L=>!L.adult).flatMap(L=>L.qs),UMP=LEVELS.filter(L=>L.adult).flatMap(L=>L.qs);
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 
@@ -291,6 +306,15 @@ const CAT={B:['⚾','バッター','#ff8787'],P:['🥎','ピッチャー','#74c0
 const KCAT='BPRFIGU'.split(''),UCAT='SKM'.split(''),isU=()=>save.lv===3,rq=(Q,t)=>LEVELS[Q.lv].adult?t:rb(t);
 const RANKS=[[0,'たまひろい','🧺'],[100,'ベンチ入り','🪑'],[300,'レギュラー','🧢'],[700,'クリーンナップ','💪'],[1500,'キャプテン','🎖️'],[3000,'ルールはかせ','🎓']];
 const COMBO={3:[5,'ヒット！'],5:[10,'ホームラン！'],10:[30,'満塁ホームラン！']};
+/* ---------- ステージ（段階クリア） ---------- */
+const PASS=.7,STG_XP1=50,STG_XPUP=20;
+const sgKey=(li,n)=>li+'_'+n;
+const stQs=(li,n)=>LEVELS[li].qs.filter(Q=>Q.st===n);
+// ★の数。保存がなくても、そのステージの8割をマスターしていれば（前の版からの引きつぎ）★1あつかい
+function stars(li,n){const v=save.stg[sgKey(li,n)];if(v)return v;const q=stQs(li,n);return q.length&&q.filter(Q=>save.terms[Q.id]).length>=Math.ceil(q.length*.8)?1:0}
+const unlocked=(li,n)=>n===1||stars(li,n-1)>0;
+const inOpen=Q=>unlocked(Q.lv,Q.st);
+const stCleared=li=>LEVELS[li].stages.filter((_,j)=>stars(li,j+1)>0).length;
 const KAISEI=['a5','a18','a25','a47','a50'];
 const allDone=qs=>qs.length>0&&qs.every(Q=>save.terms[Q.id]);
 const nDone=()=>ALL.filter(Q=>save.terms[Q.id]).length;
@@ -304,6 +328,7 @@ const BADGES=[
  {id:'days3',e:'📅',n:'3日できた',h:'3日あそぶ',c:'#96f2d7',t:()=>save.days.length>=3},
  ...KCAT.map(k=>({id:'cat'+k,e:CAT[k][0],n:CAT[k][1].replace(/（.*/,'')+'マスター',h:'この分野をぜんぶ正解',c:CAT[k][2],t:()=>allDone(ALL.filter(Q=>Q.cat===k))})),
  ...LEVELS.map((L,i)=>({id:'lv'+i,e:['🥉','🥈','🥇'][i],n:L.name+'マスター',h:L.name+'をぜんぶ正解',c:L.col,t:()=>allDone(L.qs)})),
+ ...LEVELS.map((L,i)=>({id:'sg'+i,e:['🚩','🏁','⛳','🧗'][i],n:L.name+'ステージぜんぶクリア',h:L.name+'のステージをぜんぶクリア',c:L.col,t:()=>stCleared(i)===L.stages.length})),
  {id:'kaisei',e:'📜',n:'2026改正はかせ',h:'改正の5問をぜんぶ正解',c:'#d0bfff',t:()=>KAISEI.every(i=>save.terms[i])},
  {id:'z10',e:'📖',n:'ずかん10',h:'10問マスター',c:'#a5d8ff',t:()=>nDone()>=10},
  {id:'z50',e:'📚',n:'ずかん50',h:'50問マスター',c:'#b2f2bb',t:()=>nDone()>=50},
@@ -314,9 +339,9 @@ const BADGES=[
 
 /* ---------- 保存（このブラウザ） ---------- */
 const KEY='ojiwise-qa-v1';
-let save={terms:{},best10:{},wrong:{},badges:{},days:[],rounds:0,xp:null,lv:'all',cloud:null,plan:'trial',team:null,ruby:true};
+let save={terms:{},best10:{},wrong:{},badges:{},days:[],rounds:0,xp:null,lv:'all',cloud:null,plan:'trial',team:null,ruby:true,stg:{}};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.terms)Object.assign(save,s)}catch(e){}
-RB_ON=save.ruby!==false;
+RB_ON=save.ruby!==false;if(!save.stg)save.stg={};
 if(save.xp==null)save.xp=Object.keys(save.terms).length*10;   // 前の版の記録を引きつぐ
 const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}};
 const rankOf=xp=>{let r=0;RANKS.forEach((k,i)=>{if(xp>=k[0])r=i});return r};
@@ -329,13 +354,14 @@ async function rpc(fn,body){const r=await fetch(SB.url+'/rest/v1/rpc/'+fn,{metho
 // sum：チームの監督・コーチの画面（TO-DA）に出す集計。問題の中身を知らなくても表示できる形にしておく
 function summary(){const d=qs=>[qs.filter(Q=>save.terms[Q.id]).length,qs.length],cat={};
   ALL.forEach(Q=>{cat[Q.cat]=cat[Q.cat]||[];cat[Q.cat].push(Q)});Object.keys(cat).forEach(k=>cat[k]=d(cat[k]));const R=RANKS[rankOf(save.xp)];
-  return{v:1,rank:R[2]+' '+R[1],all:d(ALL),cat,weak:ALL.filter(Q=>save.wrong[Q.id]).length}}
-const cloudData=()=>({terms:save.terms,best10:save.best10,wrong:save.wrong,badges:save.badges,days:save.days.slice(-60),rounds:save.rounds,sum:summary()});
+  return{v:1,rank:R[2]+' '+R[1],all:d(ALL),cat,weak:ALL.filter(Q=>save.wrong[Q.id]).length,stg:LEVELS.map((L,i)=>[stCleared(i),L.stages.length])}}
+const cloudData=()=>({terms:save.terms,best10:save.best10,wrong:save.wrong,badges:save.badges,days:save.days.slice(-60),rounds:save.rounds,stg:save.stg,sum:summary()});
 async function push(){if(!save.cloud)return false;try{const r=await rpc('ojiwise_save',{p_code:save.cloud.code,p_nick:save.cloud.nick,p_xp:save.xp,p_data:cloudData()});if(r&&r.plan){save.plan=r.plan;persist()}return true}catch(e){return false}}
 function merge(r){const d=r.data||{};Object.assign(save.terms,d.terms||{});
   Object.keys(d.best10||{}).forEach(k=>{save.best10[k]=Math.max(save.best10[k]||0,d.best10[k])});
   Object.keys(d.wrong||{}).forEach(k=>{if(!save.terms[k])save.wrong[k]=1});
   Object.keys(d.badges||{}).forEach(k=>{save.badges[k]=Math.min(save.badges[k]||Infinity,d.badges[k])});
+  Object.keys(d.stg||{}).forEach(k=>{save.stg[k]=Math.max(save.stg[k]||0,d.stg[k])});
   save.days=[...new Set(save.days.concat(d.days||[]))].sort();save.rounds=Math.max(save.rounds,d.rounds||0);save.xp=Math.max(save.xp,r.xp||0);if(r.plan)save.plan=r.plan;save.team=r.team||null;persist()}
 async function pull(){if(!save.cloud)return;try{const r=await rpc('ojiwise_load',{p_code:save.cloud.code});if(r){merge(r);if($('home').classList.contains('on'))home()}}catch(e){}}
 const newCode=()=>{const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',v=new Uint8Array(10);crypto.getRandomValues(v);return Array.from(v,x=>A[x%32]).join('')};
@@ -349,7 +375,7 @@ const src=Q=>Q.rule.startsWith('出典')?Q.rule:'参考：'+BOOK+Q.rule;
 function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));window.scrollTo(0,0)}
 function react(el,cls){el.classList.remove('jump','wob');void el.offsetWidth;el.classList.add(cls)}
 function toast(t){const el=$('toast');el.textContent=t;el.classList.remove('on');void el.offsetWidth;el.classList.add('on')}
-const pool=()=>save.lv==='all'?ALL:LEVELS[save.lv].qs;
+const pool=()=>(save.lv==='all'?ALL:LEVELS[save.lv].qs).filter(inOpen);
 const NOTE_KID='こたえは「公認野球規則 2026」（日本野球規則委員会）をもとにしています。少年野球の大会では、とくべつなルールがあることも。まよったら コーチにきいてみよう！',NOTE_UMP='【審判モード・おとな用】NPB「審判員の基礎のキソ」、日本高野連の審判ジェスチャー資料、審判メカニクスハンドブック第5版にもとづく4人制資料をもとに作成しています。動きやジェスチャーは連盟・大会によって異なることがあります。所属連盟の指導を優先してください。';
 
 function home(){document.body.className='lv'+save.lv;cancel();
@@ -357,7 +383,7 @@ function home(){document.body.className='lv'+save.lv;cancel();
   $('rk').innerHTML=`${RANKS[r][2]} ${RANKS[r][1]}<small>${save.cloud?save.cloud.nick+' さん':''}</small>`;
   $('xpbar').style.width=(nx?(save.xp-lo)/(nx[0]-lo)*100:100)+'%';
   $('nx').textContent=nx?`けいけんち ${save.xp}　つぎの「${nx[1]}」まで あと ${nx[0]-save.xp}`:`けいけんち ${save.xp}　さいこうランク！`;
-  $('note').textContent=isU()?NOTE_UMP:NOTE_KID;$('lab2').textContent=isU()?'② 分野をえらんでスタート（おとな用）':'② ぶんやをえらんでスタート！';
+  $('note').textContent=isU()?NOTE_UMP:NOTE_KID;$('lab2').textContent=isU()?'③ 分野をえらんで れんしゅう（おとな用）':'③ ぶんやで れんしゅう';
   $('chips').innerHTML=[['all','ぜんぶ','#1b2a4a']].concat(LEVELS.map((L,i)=>[i,L.name,L.col])).map(([v,n,c])=>`<button class="chip${String(save.lv)===String(v)?' on':''}" data-v="${v}" style="${String(save.lv)===String(v)?'background:'+c:''}">${n}</button>`).join('');
   $('rbrow').style.display=isU()?'none':'';$('rbrow').innerHTML=`<button class="rbt${RB_ON?' on':''}" id="rbt" aria-pressed="${RB_ON}">ふりがな：${RB_ON?'あり ✓':'なし'}</button>`;
   const P=pool(),m=P.filter(Q=>save.terms[Q.id]).length,weak=P.filter(Q=>save.wrong[Q.id]).length;
@@ -365,18 +391,28 @@ function home(){document.body.className='lv'+save.lv;cancel();
   $('tiles').innerHTML=tile('mix','🎲',isU()?'審判ミックス':'ぜんぶミックス',P,'wide')
     +(isU()?UCAT:KCAT).map(k=>tile(k,CAT[k][0],CAT[k][1],P.filter(Q=>Q.cat===k),'',CAT[k][2])).join('')
     +`<button class="card tile" data-k="weak" ${weak?'':'disabled'}><span class="e">🔁</span><span class="n">${isU()?'苦手の復習':rb('にがて復習')}</span><span class="c">${weak?weak+'問 のこっているよ':'いまは ないよ'}</span></button>`;
+  $('stagebox').innerHTML=stagesHTML();
   show('home')}
+const starStr=n=>'★'.repeat(n)+'☆'.repeat(3-n);
+function stagesHTML(){const F=t=>isU()?t:rb(t);
+  if(save.lv==='all')return `<p class="lab">${F('ステージに ちょうせん！')}</p><div class="lvcs">`+LEVELS.map((L,i)=>L.adult?'':`<button class="lvc" data-lv="${i}"><b style="background:${L.col}">${L.name}</b><span class="bar"><i style="width:${stCleared(i)/L.stages.length*100}%;background:var(--navy)"></i></span><small>${stCleared(i)}/${L.stages.length} ステージ</small></button>`).join('')+'</div>';
+  const li=save.lv,L=LEVELS[li];let nxt=0;L.stages.forEach((_,j)=>{if(!nxt&&unlocked(li,j+1)&&!stars(li,j+1))nxt=j+1});
+  return `<p class="lab">${F('② ステージに ちょうせん！')}　<small style="font-size:12px">${F('7わり せいかいで クリア')}</small></p><div class="stgs">`+L.stages.map((nm,j)=>{const n=j+1,q=stQs(li,n),d=q.filter(Q=>save.terms[Q.id]).length,op=unlocked(li,n),sr=stars(li,n);
+    return `<button class="card stg${op?'':' lock'}${n===nxt?' nx':''}" data-n="${n}" ${op?'':'disabled'}><span class="nm"><span class="no">${n}</span>${F(nm)}</span><span class="stars">${op?starStr(sr):'🔒'}</span><span class="c">${op?F('マスター')+` ${d}/${q.length}`:F('ステージ')+(n-1)+F('クリアで ひらく')}</span></button>`}).join('')+'</div>'}
+$('stagebox').addEventListener('click',e=>{const a=e.target.closest('.lvc');if(a){save.lv=+a.dataset.lv;persist();return home()}
+  const b=e.target.closest('.stg');if(b&&!b.disabled)start('#'+b.dataset.n)});
 $('rbrow').addEventListener('click',e=>{if(!e.target.closest('#rbt'))return;save.ruby=!RB_ON;RB_ON=save.ruby;persist();home()});
 $('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;save.lv=b.dataset.v==='all'?'all':+b.dataset.v;persist();home()});
 $('tiles').addEventListener('click',e=>{const b=e.target.closest('.tile');if(b&&!b.disabled)start(b.dataset.k)});
 
 let st={};
-function start(k){const base=pool().filter(Q=>k==='mix'?true:k==='weak'?save.wrong[Q.id]:Q.cat===k);if(!base.length)return home();
+function start(k){const sg=k[0]==='#'?+k.slice(1):0;if(sg&&!unlocked(save.lv,sg))return home();
+  const base=sg?stQs(save.lv,sg):pool().filter(Q=>k==='mix'?true:k==='weak'?save.wrong[Q.id]:Q.cat===k);if(!base.length)return home();
   const un=shuffle(base.filter(Q=>!save.terms[Q.id])),ma=shuffle(base.filter(Q=>save.terms[Q.id]));
-  st={k,idx:0,res:[],qs:shuffle((k==='weak'?shuffle(base):un.concat(ma)).slice(0,ROUND)),xp:0,streak:0,max:0,revenge:false,rank0:rankOf(save.xp)};
+  st={k,sg,li:save.lv,idx:0,res:[],qs:shuffle((k==='weak'?shuffle(base):un.concat(ma)).slice(0,Math.min(ROUND,base.length))),xp:0,streak:0,max:0,revenge:false,rank0:rankOf(save.xp)};
   show('quiz');ask()}
 function ask(){const Q=st.qs[st.idx],L=LEVELS[Q.lv];st.done=false;st.sc=scene(Q.sc);
-  document.body.className='lv'+Q.lv;$('lvp').textContent=L.name+'・'+CAT[Q.cat][1].replace(/（.*/,'');
+  document.body.className='lv'+Q.lv;$('lvp').textContent=st.sg?L.name+'・ステージ'+st.sg:L.name+'・'+CAT[Q.cat][1].replace(/（.*/,'');
   $('dots').innerHTML=st.qs.map((_,i)=>`<i class="${i<st.idx?(st.res[i]?'ok':'ng'):i===st.idx?'now':''}"></i>`).join('');
   $('q').innerHTML=`<b>Q${st.idx+1}</b>`+rq(Q,Q.q);
   $('choices').innerHTML=shuffle([0,1,2]).map((k,j)=>`<button class="btn ch" data-k="${k}"><em>${'ABC'[j]}</em><span>${rq(Q,Q.c[k])}</span></button>`).join('');
@@ -402,15 +438,22 @@ $('next').onclick=()=>{if(st.idx<st.qs.length-1){st.idx++;ask()}else result()};
 function result(){cancel();const len=st.qs.length,n=st.res.filter(Boolean).length,s=Math.round(n/len*5);
   save.rounds++;const d=today();if(!save.days.includes(d))save.days.push(d);
   if(len===ROUND&&save.lv!=='all'&&st.k==='mix'&&n>(save.best10[save.lv]||0))save.best10[save.lv]=n;
+  let sgMsg='',pass=false,sgS=0;
+  if(st.sg){const need=Math.ceil(len*PASS);pass=n>=need;sgS=!pass?0:n===len?3:n>=Math.ceil(len*.9)?2:1;const key=sgKey(st.li,st.sg),old=stars(st.li,st.sg);
+    if(sgS>(save.stg[key]||0))save.stg[key]=sgS;
+    let b=0;if(pass&&!old)b=STG_XP1;else if(sgS>old)b=STG_XPUP;if(b){save.xp+=b;st.xp+=b}
+    const nm=LEVELS[st.li].stages[st.sg-1];
+    sgMsg=pass?`ステージ${st.sg}「${nm}」クリア！`:`あと${need-n}もんで クリア！ もういちど ちょうせん！`}
   const got=newBadges({max:st.max,perfect:len===ROUND&&n===len,revenge:st.revenge}),r1=rankOf(save.xp);persist();push();
   document.body.className='lv'+save.lv;
-  $('rstars').textContent='★'.repeat(s)+'☆'.repeat(5-s);$('rsc').textContent=n;$('rof').textContent=` / ${len}もん`;
-  $('rmsg').textContent=n===len?'パーフェクト！すごい！':n>=len*.6?'いいかんじ！あと すこし！':'だいじょうぶ！もう1かい やってみよう';
+  $('rstars').textContent=st.sg?starStr(sgS):'★'.repeat(s)+'☆'.repeat(5-s);$('rsc').textContent=n;$('rof').textContent=` / ${len}もん`;
+  $('rmsg').innerHTML=st.sg?(isU()?sgMsg:rb(sgMsg)):n===len?'パーフェクト！すごい！':n>=len*.6?'いいかんじ！あと すこし！':'だいじょうぶ！もう1かい やってみよう';
+  const hasNext=st.sg&&pass&&st.sg<LEVELS[st.li].stages.length;st.next=hasNext?st.sg+1:0;$('nstage').style.display=hasNext?'':'none';$('nstage').textContent=hasNext?'つぎのステージへ →':'';
   $('rxp').textContent=`けいけんち +${st.xp}`;
   $('rup').innerHTML=(r1>st.rank0?`<div class="up">🎉 ランクアップ！<br>${RANKS[r1][2]} ${RANKS[r1][1]} になったよ</div>`:'')
     +got.map(b=>`<div class="up">🏅 バッジ ゲット！<br>${b.e} ${rb(b.n)}</div>`).join('');
   show('result');react($('rchar'),n>=len*.6?'jump':'wob');if(n===len||got.length||r1>st.rank0)beep([[523,0,.15],[659,.15,.15],[784,.3,.15],[1047,.45,.4]])}
-$('again').onclick=()=>start(st.k);$('rhome').onclick=home;$('back').onclick=home;
+$('again').onclick=()=>start(st.k);$('nstage').onclick=()=>{if(st.next)start('#'+st.next)};$('rhome').onclick=home;$('back').onclick=home;
 document.querySelectorAll('.bk').forEach(b=>b.onclick=home);
 
 $('toZukan').onclick=()=>{$('zlist').innerHTML=LEVELS.map(L=>{const m=L.qs.filter(Q=>save.terms[Q.id]);
