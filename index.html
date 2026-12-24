@@ -2,6 +2,16 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
+<script>
+/* 引っ越し：古いURLで ひらいたら、この端末の記録（localStorage）を # のうしろに のせて新しいURLへ渡す。
+   # のうしろはサーバーに送られない。古いURL側の記録は消さない（ひかえとして残る）。 */
+if(location.hostname==='ojiwise-baseball-qa.vercel.app'){
+  var d='none';
+  try{var s=localStorage.getItem('ojiwise-qa-v1');if(s)d=btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}catch(e){}
+  document.documentElement.style.display='none';
+  location.replace('https://quiz.leapxwise.com/#hikitsugi='+d);
+}
+</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>おじワイズの野球なるほどQ&A</title>
 <meta name="claude:search" content="子ども向けの野球ルール学習クイズアプリ。初級・中級・上級のレベルと、おとな用の審判モード（ジェスチャー・立ち位置・4人制の動き）があり、バッター・ピッチャー・ランナー・守備など7つの分野をえらんで3択クイズに答える。正解で経験値がたまり階級が上がり、連続正解ボーナスやバッジ、ルールずかん、にがて復習がある。キャラクター「おじワイズ」が案内する明るいポップなデザイン。">
@@ -343,6 +353,7 @@ let save={terms:{},best10:{},wrong:{},badges:{},days:[],rounds:0,xp:null,lv:'all
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.terms)Object.assign(save,s)}catch(e){}
 RB_ON=save.ruby!==false;if(!save.stg)save.stg={};
 if(save.xp==null)save.xp=Object.keys(save.terms).length*10;   // 前の版の記録を引きつぐ
+const escH=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}};
 const rankOf=xp=>{let r=0;RANKS.forEach((k,i)=>{if(xp>=k[0])r=i});return r};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -367,6 +378,34 @@ async function pull(){if(!save.cloud)return;try{const r=await rpc('ojiwise_load'
 const newCode=()=>{const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',v=new Uint8Array(10);crypto.getRandomValues(v);return Array.from(v,x=>A[x%32]).join('')};
 const fmtCode=c=>c.slice(0,5)+'-'+c.slice(5);
 
+/* ---------- 引っ越し（ojiwise-baseball-qa.vercel.app → quiz.leapxwise.com） ----------
+   新しいURLに はじめて来た端末は、いちど古いURLへ行き、記録を持って戻ってくる（古いURL側は <head> のスクリプト）。
+   古いURLから なんど来ても、記録は へらない（多いほうを のこす）。 */
+const OLD='https://ojiwise-baseball-qa.vercel.app/',NEWHOST='quiz.leapxwise.com',MOVED='ojiwise-moved';
+// 渡された記録は URL に書けてしまうので、決まった形のものだけ受けとる
+function cleanSave(o){if(!o||typeof o!=='object'||!o.terms)return null;
+  const num=(v,m)=>Number.isFinite(v)&&v>=0?Math.min(Math.floor(v),m):0,map=(x,re,f)=>{const r={};Object.keys(x&&typeof x==='object'?x:{}).forEach(k=>{if(re.test(k)){const v=f(x[k]);if(v)r[k]=v}});return r},one=v=>v?1:0,ID=/^[a-z]{0,8}\d{1,4}$/i;
+  const c=o.cloud,nick=c&&typeof c.nick==='string'?c.nick.trim().slice(0,12):'';
+  return{terms:map(o.terms,ID,one),wrong:map(o.wrong,ID,one),best10:map(o.best10,/^\d$/,v=>num(v,10)),badges:map(o.badges,/^[a-z]+\w{0,8}$/i,v=>num(v,1e14)),stg:map(o.stg,/^\d_\d{1,2}$/,v=>num(v,3)),
+    days:(Array.isArray(o.days)?o.days:[]).filter(d=>/^\d{4}-\d\d-\d\d$/.test(d)),rounds:num(o.rounds,1e6),xp:num(o.xp==null?Object.keys(o.terms).length*10:o.xp,1e7),
+    lv:[0,1,2,3].includes(o.lv)?o.lv:'all',ruby:o.ruby!==false,team:typeof o.team==='string'?o.team.slice(0,60):null,
+    cloud:c&&/^[A-HJ-NP-Z2-9]{10}$/.test(c.code)&&nick?{code:c.code,nick}:null}}
+function receive(){const m=location.hash.match(/^#hikitsugi=([\w-]+)$/);if(!m)return false;
+  history.replaceState(null,'',location.pathname+location.search);
+  let first=true;try{first=!localStorage.getItem(MOVED);localStorage.setItem(MOVED,today())}catch(e){}
+  if(m[1]==='none')return true;
+  let o=null;try{o=cleanSave(JSON.parse(decodeURIComponent(escape(atob(m[1].replace(/-/g,'+').replace(/_/g,'/'))))))}catch(e){}
+  if(!o)return true;
+  const same=save.cloud&&o.cloud&&save.cloud.code===o.cloud.code,add=first&&!same,xp=save.xp,rounds=save.rounds,team=save.team;
+  if(first&&!save.rounds&&!Object.keys(save.terms).length&&!save.cloud){Object.assign(save,o);RB_ON=save.ruby}
+  else{const wrong={...save.wrong,...o.wrong};merge({data:o,xp:o.xp,team});if(add){save.wrong=wrong;save.xp=xp+o.xp;save.rounds=rounds+o.rounds}   // 別々に ためた分は たす
+    if(!save.cloud||(first&&!save.team&&o.team)){save.cloud=o.cloud||save.cloud;save.team=o.cloud?o.team:save.team}}
+  persist();if(first&&(o.xp||o.cloud))setTimeout(()=>toast('きろくを ひきついだよ！'),500);return true}
+async function fetchOld(){if(location.hostname!==NEWHOST)return;try{if(localStorage.getItem(MOVED))return;localStorage.setItem(MOVED+'-t','1');localStorage.removeItem(MOVED+'-t')}catch(e){return}
+  // 古いURLに つながるときだけ行く。もう遊びはじめていたら じゃまをせず、つぎに ひらいたときに する
+  try{const c=new AbortController();setTimeout(()=>c.abort(),4000);await fetch(OLD,{mode:'no-cors',cache:'no-store',signal:c.signal})}catch(e){return}
+  if($('home').classList.contains('on')&&!document.hidden)location.replace(OLD)}
+
 /* ---------- 音 ---------- */
 let ac;function beep(fs){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();fs.forEach(([f,t,d])=>{const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f;o.connect(g);g.connect(ac.destination);const s=ac.currentTime+t;g.gain.setValueAtTime(.18,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.start(s);o.stop(s+d)})}catch(e){}}
 
@@ -380,7 +419,7 @@ const NOTE_KID='こたえは「公認野球規則 2026」（日本野球規則�
 
 function home(){document.body.className='lv'+save.lv;cancel();
   const r=rankOf(save.xp),nx=RANKS[r+1],lo=RANKS[r][0];
-  $('rk').innerHTML=`${RANKS[r][2]} ${RANKS[r][1]}<small>${save.cloud?save.cloud.nick+' さん':''}</small>`;
+  $('rk').innerHTML=`${RANKS[r][2]} ${RANKS[r][1]}<small>${save.cloud?escH(save.cloud.nick)+' さん':''}</small>`;
   $('xpbar').style.width=(nx?(save.xp-lo)/(nx[0]-lo)*100:100)+'%';
   $('nx').textContent=nx?`けいけんち ${save.xp}　つぎの「${nx[1]}」まで あと ${nx[0]-save.xp}`:`けいけんち ${save.xp}　さいこうランク！`;
   $('note').textContent=isU()?NOTE_UMP:NOTE_KID;$('lab2').textContent=isU()?'③ 分野をえらんで れんしゅう（おとな用）':'③ ぶんやで れんしゅう';
@@ -544,7 +583,7 @@ function play(sc){if(sc.pose)return drawPose(sc.pose,true);draw(sc);const steps=
         if(!reduce)t.animate([{opacity:0,transform:'scale(.5)'},{opacity:1,transform:'scale(1.15)'},{transform:'scale(1)'}],{duration:320});t.style.transformOrigin=`${s.x||200}px ${s.y||150}px`}});
     if(T<end)raf=requestAnimationFrame(frame)}
   raf=requestAnimationFrame(frame)}
-home();pull();
+const moved=receive();home();pull();if(!moved)fetchOld();
 </script>
 </body>
 </html>
