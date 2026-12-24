@@ -1,0 +1,11 @@
+# おじワイズの野球なるほどQ&A（quiz.leapxwise.com / Xserver）
+RewriteEngine On
+RewriteCond %{HTTPS} !on
+RewriteRule ^(.*)$ https://%{HTTP_HOST}/$1 [R=301,L]
+# 更新がすぐ反映されるように、毎回新しいものがあるか確かめる
+<IfModule mod_headers.c>
+  <FilesMatch "\.(html|js)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>
+Options -Indexes
