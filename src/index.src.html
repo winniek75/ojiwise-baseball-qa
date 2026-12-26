@@ -406,6 +406,24 @@ async function fetchOld(){if(location.hostname!==NEWHOST)return;try{if(localStor
   try{const c=new AbortController();setTimeout(()=>c.abort(),4000);await fetch(OLD,{mode:'no-cors',cache:'no-store',signal:c.signal})}catch(e){return}
   if($('home').classList.contains('on')&&!document.hidden)location.replace(OLD)}
 
+/* ---------- 利用数の集計（匿名） ----------
+   端末ごとの ランダムな番号・日付・来た場所の種類・回数だけを数える。ニックネームや ひきつぎコードとは つながない。
+   失敗しても クイズには影響しない。本番のURLだけで動く。 */
+const DEV='ojiwise-dev',SRC='ojiwise-src',OPENED='ojiwise-opened';
+function devId(){let d=localStorage.getItem(DEV);if(!/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(d||'')){
+  const h=Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('');
+  d=[h.slice(0,8),h.slice(8,12),h.slice(12,16),h.slice(16,20),h.slice(20)].join('-');localStorage.setItem(DEV,d)}return d}
+// 投稿やQRコードには ?from=instagram のように つけると確実に分かる。ないときは参照元から見分ける
+function srcOf(){let s=sessionStorage.getItem(SRC);if(s)return s;
+  const q=(new URLSearchParams(location.search).get('from')||'').toLowerCase(),r=document.referrer?new URL(document.referrer).hostname:'';
+  s=/^[a-z0-9-]{1,20}$/.test(q)?q:!r||r===location.hostname?'direct':r==='ojiwise-baseball-qa.vercel.app'?'old-url':r==='to-da.leapxwise.com'?'to-da':/(^|\.)leapxwise\.com$/.test(r)?'leapxwise':
+    /(^|\.)instagram\.com$/.test(r)?'instagram':/(^|\.)tiktok\.com$/.test(r)?'tiktok':/(^|\.)(youtube\.com|youtu\.be)$/.test(r)?'youtube':/(^|\.)(line\.me|lin\.ee)$/.test(r)?'line':/(^|\.)facebook\.com$/.test(r)?'facebook':/(^|\.)(x\.com|twitter\.com|t\.co)$/.test(r)?'x':/(^|\.)google\./.test(r)?'google':/(^|\.)yahoo\./.test(r)?'yahoo':'other';
+  sessionStorage.setItem(SRC,s);return s}
+function ping(ev){if(location.hostname!==NEWHOST)return;try{
+  fetch(SB.url+'/rest/v1/rpc/ojiwise_ping',{method:'POST',keepalive:true,headers:{apikey:SB.key,Authorization:'Bearer '+SB.key,'Content-Type':'application/json'},body:JSON.stringify({p_device:devId(),p_event:ev,p_src:srcOf()})}).catch(()=>{})}catch(e){}}
+// 引っ越しの確認で旧URLを往復しても、「ひらいた」は1回だけ数える
+function pingOpen(){try{if(sessionStorage.getItem(OPENED))return;sessionStorage.setItem(OPENED,'1')}catch(e){}ping('open')}
+
 /* ---------- 音 ---------- */
 let ac;function beep(fs){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();fs.forEach(([f,t,d])=>{const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f;o.connect(g);g.connect(ac.destination);const s=ac.currentTime+t;g.gain.setValueAtTime(.18,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.start(s);o.stop(s+d)})}catch(e){}}
 
@@ -451,7 +469,7 @@ function start(k){const sg=k[0]==='#'?+k.slice(1):0;if(sg&&!unlocked(save.lv,sg)
   const base=sg?stQs(save.lv,sg):pool().filter(Q=>k==='mix'?true:k==='weak'?save.wrong[Q.id]:Q.cat===k);if(!base.length)return home();
   const un=shuffle(base.filter(Q=>!save.terms[Q.id])),ma=shuffle(base.filter(Q=>save.terms[Q.id]));
   st={k,sg,li:save.lv,idx:0,res:[],qs:shuffle((k==='weak'?shuffle(base):un.concat(ma)).slice(0,Math.min(ROUND,base.length))),xp:0,streak:0,max:0,revenge:false,rank0:rankOf(save.xp)};
-  show('quiz');ask()}
+  show('quiz');ask();ping('start')}
 function ask(){const Q=st.qs[st.idx],L=LEVELS[Q.lv];st.done=false;st.sc=scene(Q.sc);
   document.body.className='lv'+Q.lv;$('lvp').textContent=st.sg?L.name+'・ステージ'+st.sg:L.name+'・'+CAT[Q.cat][1].replace(/（.*/,'');
   $('dots').innerHTML=st.qs.map((_,i)=>`<i class="${i<st.idx?(st.res[i]?'ok':'ng'):i===st.idx?'now':''}"></i>`).join('');
@@ -485,7 +503,7 @@ function result(){cancel();const len=st.qs.length,n=st.res.filter(Boolean).lengt
     let b=0;if(pass&&!old)b=STG_XP1;else if(sgS>old)b=STG_XPUP;if(b){save.xp+=b;st.xp+=b}
     const nm=LEVELS[st.li].stages[st.sg-1];
     sgMsg=pass?`ステージ${st.sg}「${nm}」クリア！`:`あと${need-n}もんで クリア！ もういちど ちょうせん！`}
-  const got=newBadges({max:st.max,perfect:len===ROUND&&n===len,revenge:st.revenge}),r1=rankOf(save.xp);persist();push();
+  const got=newBadges({max:st.max,perfect:len===ROUND&&n===len,revenge:st.revenge}),r1=rankOf(save.xp);persist();push();ping('finish');if(pass)ping('clear');
   document.body.className='lv'+save.lv;
   $('rstars').textContent=st.sg?starStr(sgS):'★'.repeat(s)+'☆'.repeat(5-s);$('rsc').textContent=n;$('rof').textContent=` / ${len}もん`;
   $('rmsg').innerHTML=st.sg?(isU()?sgMsg:rb(sgMsg)):n===len?'パーフェクト！すごい！':n>=len*.6?'いいかんじ！あと すこし！':'だいじょうぶ！もう1かい やってみよう';
@@ -583,7 +601,7 @@ function play(sc){if(sc.pose)return drawPose(sc.pose,true);draw(sc);const steps=
         if(!reduce)t.animate([{opacity:0,transform:'scale(.5)'},{opacity:1,transform:'scale(1.15)'},{transform:'scale(1)'}],{duration:320});t.style.transformOrigin=`${s.x||200}px ${s.y||150}px`}});
     if(T<end)raf=requestAnimationFrame(frame)}
   raf=requestAnimationFrame(frame)}
-const moved=receive();home();pull();if(!moved)fetchOld();
+pingOpen();const moved=receive();home();pull();if(!moved)fetchOld();
 </script>
 </body>
 </html>

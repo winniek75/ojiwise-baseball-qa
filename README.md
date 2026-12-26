@@ -29,6 +29,12 @@ Vercel でも、レンタルサーバー（Xサーバーなど）にファイル
 - `players.plan`（trial / pro / premium）は将来のサブスク用。今は全員 trial で、機能制限はしていません
 - 接続先は `index.html` 内の `SB`（公開してよいキーのみ）
 
+## 利用数の集計（匿名）
+- テーブル `ojiwise.usage_daily`（1行 = 1端末 × 1日・日本時間）。入口は関数 `public.ojiwise_ping` だけで、外からは読めない
+- 数えるもの: ひらいた・はじめた・おわった・ステージクリア と、来た場所（`src`）。ニックネームや ひきつぎコードとは つながない
+- 投稿やQRコードのリンクは `https://quiz.leapxwise.com/?from=instagram` のように `from` をつける（instagram / tiktok / youtube / line / facebook / x / to-da など）
+- 本番URL（quiz.leapxwise.com）でだけ動く。端末・ブラウザ単位なので人数は目安
+
 ## 審判モードの出典
 - NPB「審判員の基礎のキソ」（ジェスチャー、立ち位置、判定の見方）
 - 日本高野連 審判ジェスチャー資料（2025年度の変更点、2026年度）
